@@ -4,7 +4,13 @@ RED.nodes.registerType('agent-model',{category:'config',defaults:{name:{value:''
 RED.nodes.registerType('agent-guardrails',{category:'config',defaults:{name:{value:''},blockedWords:{value:''},maxInputLength:{value:0,validate:RED.validators.number()},maxOutputLength:{value:0,validate:RED.validators.number()},piiInput:{value:true},piiOutput:{value:true},moderationInput:{value:true},moderationOutput:{value:true},injectionInput:{value:true},guardrailModel:{value:'',type:'agent-model',required:false},businessPrompt:{value:''}},label:function(){return this.name||'guardrails';},oneditprepare:function(){const node=this;['piiInput','piiOutput','moderationInput','moderationOutput','injectionInput'].forEach(function(key){if(node[key]===undefined)$('#node-config-input-'+key).prop('checked',true);});}});
 RED.nodes.registerType('agent-tool-http',{category:'config',defaults:{name:{value:''},toolName:{value:'',required:true},description:{value:''},endpoint:{value:'',required:true},schema:{value:'{"type":"object","properties":{}}',required:true}},credentials:{apiKey:{type:'password'}},label:function(){return this.name||this.toolName||'ferramenta HTTP';}});
 RED.nodes.registerType('agent-memory',{category:'config',defaults:{name:{value:''},maxMessages:{value:20,validate:RED.validators.number()}},label:function(){return this.name||'memória';}});
-RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:{value:''},prompt:{value:'',type:'agent-prompt',required:true},model:{value:'',type:'agent-model',required:true},guardrails:{value:'',type:'agent-guardrails',required:true},tool:{value:'',type:'agent-tool-http',required:false},memory:{value:'',type:'agent-memory',required:false},maxIterations:{value:4,validate:RED.validators.number()}},inputs:1,outputs:1,icon:'font-awesome/fa-magic',label:function(){return this.name||'AI agent';}});
+RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:{value:''},agentDescription:{value:''},prompt:{value:'',type:'agent-prompt',required:true},model:{value:'',type:'agent-model',required:true},guardrails:{value:'',type:'agent-guardrails',required:true},tool:{value:'',type:'agent-tool-http',required:false},memory:{value:'',type:'agent-memory',required:false},maxIterations:{value:4,validate:RED.validators.number()},rag:{value:''},servers:{value:'[]'},a2aGateways:{value:'[]'},a2aAgents:{value:'[]'},sessionMode:{value:'passthrough'},sessionHeader:{value:'x-session-id'},sessionProperty:{value:'sessionId'}},inputs:1,outputs:1,icon:'font-awesome/fa-magic',label:function(){return this.name||'AI agent';},oneditprepare:function(){
+ const node=this;function selected(value){try{return JSON.parse(value||'[]');}catch(e){return [];}}
+ const rag=$('#node-input-rag'),servers=$('#agent-servers'),gateways=$('#agent-a2a-gateways'),agents=$('#agent-a2a-agents');rag.append($('<option>').val('').text('Sem RAG'));
+ RED.nodes.eachNode(function(n){const label=(n.name||n.type)+' ('+n.id+')';if(n.type==='agent-rag-search')rag.append($('<option>').val(n.id).text(label));if(n.type==='mcp-server')servers.append($('<option>').val(n.id).text(label));if(n.type==='a2a-gateway')gateways.append($('<option>').val(n.id).text(label));if((n.type==='ai-agent'&&n.id!==node.id)||n.type==='remote-agent')agents.append($('<option>').val(n.id).text(label));});
+ rag.val(node.rag||'');servers.val(selected(node.servers));gateways.val(selected(node.a2aGateways));agents.val(selected(node.a2aAgents));
+ function update(){const mode=$('#node-input-sessionMode').val();$('#agent-session-header').toggle(mode==='http-header');$('#agent-session-property').toggle(mode==='msg-property');}$('#node-input-sessionMode').on('change',update);update();
+},oneditsave:function(){$('#node-input-servers').val(JSON.stringify($('#agent-servers').val()||[]));$('#node-input-a2aGateways').val(JSON.stringify($('#agent-a2a-gateways').val()||[]));$('#node-input-a2aAgents').val(JSON.stringify($('#agent-a2a-agents').val()||[]));}});
 </script>
 
 <script type="text/html" data-template-name="agent-prompt">
@@ -34,12 +40,21 @@ RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:
 </script>
 <script type="text/html" data-template-name="ai-agent">
   <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+  <div class="form-row"><label for="node-input-agentDescription">Descrição A2A</label><input id="node-input-agentDescription" type="text" placeholder="Capacidade deste agente para outros agentes"></div>
   <div class="form-row"><label for="node-input-prompt">Prompt</label><input id="node-input-prompt" type="text"></div>
   <div class="form-row"><label for="node-input-model">Modelo</label><input id="node-input-model" type="text"></div>
   <div class="form-row"><label for="node-input-guardrails">Guardrails</label><input id="node-input-guardrails" type="text"></div>
   <div class="form-row"><label for="node-input-tool">Ferramenta HTTP</label><input id="node-input-tool" type="text"></div>
   <div class="form-row"><label for="node-input-memory">Memória</label><input id="node-input-memory" type="text"></div>
   <div class="form-row"><label for="node-input-maxIterations">Máx. iterações</label><input id="node-input-maxIterations" type="number" min="1" max="20"></div>
+  <div class="form-row"><label for="node-input-rag">RAG search</label><select id="node-input-rag"></select></div>
+  <div class="form-row"><label for="agent-servers">Servidores MCP</label><select id="agent-servers" multiple size="5" style="width:70%"></select><input id="node-input-servers" type="hidden"></div>
+  <div class="form-row"><label for="agent-a2a-gateways">Gateways A2A</label><select id="agent-a2a-gateways" multiple size="4" style="width:70%"></select><input id="node-input-a2aGateways" type="hidden"></div>
+  <div class="form-row"><label for="agent-a2a-agents">Agentes A2A</label><select id="agent-a2a-agents" multiple size="4" style="width:70%"></select><input id="node-input-a2aAgents" type="hidden"></div>
+  <div class="form-row"><label for="node-input-sessionMode">Sessão</label><select id="node-input-sessionMode"><option value="passthrough">Usar msg.agentSessionId existente</option><option value="http-header">Header HTTP</option><option value="msg-property">Propriedade de msg</option></select></div>
+  <div class="form-row" id="agent-session-header"><label for="node-input-sessionHeader">Header</label><input id="node-input-sessionHeader" type="text"></div>
+  <div class="form-row" id="agent-session-property"><label for="node-input-sessionProperty">Propriedade msg</label><input id="node-input-sessionProperty" type="text"></div>
+  <div class="form-tips">Selecione RAG, MCP, gateways A2A ou agentes já adicionados ao fluxo. Para seleção múltipla, use Ctrl/Cmd. A memória é configurada acima.</div>
 </script>
 <script type="text/html" data-template-name="agent-tool-http">
   <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
@@ -53,4 +68,4 @@ RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:
   <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
   <div class="form-row"><label for="node-config-input-maxMessages">Máx. mensagens</label><input id="node-config-input-maxMessages" type="number" min="2"></div>
 </script>
-<script type="text/html" data-help-name="ai-agent"><p>Envia <code>msg.payload</code> ao modelo e devolve o texto em <code>msg.payload</code>. Configure prompt, modelo e guardrails. Erros são encaminhados ao node Catch.</p></script>
+<script type="text/html" data-help-name="ai-agent"><p>Orquestra sessão, guardrails, RAG, ferramentas MCP e agentes A2A configurados e executa o agente. A resposta fica em <code>msg.payload</code>; os resultados RAG ficam em <code>msg.rag.documents</code>. Erros são encaminhados ao node Catch.</p></script>

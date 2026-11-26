@@ -1,7 +1,7 @@
 <script type="text/javascript">
 RED.nodes.registerType('mcp-server',{category:'AI',color:'#c5c6e8',defaults:{name:{value:''},endpoint:{value:'',required:true},allowedTools:{value:'',required:true}},credentials:{token:{type:'password'}},inputs:1,outputs:1,icon:'font-awesome/fa-plug',label:function(){return this.name||'MCP server';}});
 RED.nodes.registerType('agent-harness',{
- category:'AI',color:'#c5c6e8',defaults:{name:{value:''},agent:{value:'',required:true},rag:{value:''},servers:{value:'[]'},sessionMode:{value:'passthrough'},sessionHeader:{value:'x-session-id'},sessionProperty:{value:'sessionId'}},inputs:1,outputs:1,icon:'font-awesome/fa-sitemap',label:function(){return this.name||'Agent harness';},
+ category:'deprecated',color:'#c5c6e8',defaults:{name:{value:''},agent:{value:'',required:true},rag:{value:''},servers:{value:'[]'},sessionMode:{value:'passthrough'},sessionHeader:{value:'x-session-id'},sessionProperty:{value:'sessionId'}},inputs:1,outputs:1,icon:'font-awesome/fa-sitemap',label:function(){return this.name||'Agent harness';},
  oneditprepare:function(){
    const node=this; let selected=[]; try { selected=JSON.parse(node.servers||'[]'); } catch(e) {}
    const agent=$('#node-input-agent'),rag=$('#node-input-rag'),servers=$('#harness-servers');

@@ -52,3 +52,9 @@ test('erros do guardrail não devolvem payload sensível pelo Catch HTTP', () =>
   sanitizeGuardrailError(msg, new GuardrailError('indisponível', 'GUARDRAIL_UNAVAILABLE'));
   assert.equal(msg.statusCode, 503); assert.deepEqual(msg.payload, { error: 'guardrail_unavailable' });
 });
+
+test('PII comum é bloqueada antes da chamada ao classificador quando a opção está ativa', async () => {
+  for (const text of ['teste@example.com', 'CPF 123.456.789-09', 'telefone +5521988887777']) {
+    await assert.rejects(evaluateGuardrails({ text, stage: 'input', config: guardrails, model, fetchImpl: async () => assert.fail('não deve consultar modelo') }), /pii/);
+  }
+});

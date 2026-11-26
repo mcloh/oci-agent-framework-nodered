@@ -2,6 +2,7 @@
 
 const { execute, validateInput } = require('../lib/agent');
 const { evaluateGuardrails, GuardrailError, sanitizeGuardrailError } = require('../lib/guardrails');
+const { orchestrate } = require('../lib/orchestrator');
 
 module.exports = function (RED) {
   function Prompt(config) { RED.nodes.createNode(this, config); this.template = config.template || ''; }
@@ -31,6 +32,7 @@ module.exports = function (RED) {
   function Agent(config) {
     RED.nodes.createNode(this, config);
     const node = this;
+    node.agentDescription = config.agentDescription || '';
     const activeSessions = new Set();
     function guardrailSettings() {
       const guardrails = RED.nodes.getNode(config.guardrails);
@@ -38,12 +40,12 @@ module.exports = function (RED) {
       if (!guardrails || !model) throw new GuardrailError('Configure guardrails e o modelo de avaliação', 'GUARDRAIL_UNAVAILABLE');
       return { guardrails, model: { endpoint: model.endpoint, name: model.modelName, timeoutMs: model.timeoutMs, apiKey: model.credentials?.apiKey } };
     }
-    node.precheckInput = async function (msg) {
+    node.precheckInput = async function (msg, signal) {
       const { guardrails, model } = guardrailSettings();
       const text = validateInput(msg.payload, guardrails);
-      return { done: true, usage: await evaluateGuardrails({ text, stage: 'input', config: guardrails, model }) };
+      return { done: true, usage: await evaluateGuardrails({ text, stage: 'input', config: guardrails, model, signal }) };
     };
-    node.runAgent = async function (msg, extraTools = [], context = '', precheck = null) {
+    node.runAgent = async function (msg, extraTools = [], context = '', precheck = null, parentSignal) {
         const prompt = RED.nodes.getNode(config.prompt);
         const model = RED.nodes.getNode(config.model);
         const guardrails = RED.nodes.getNode(config.guardrails);
@@ -76,17 +78,18 @@ module.exports = function (RED) {
           result = await execute({ input: msg.payload, variables: { msg }, prompt,
             model: { endpoint: model.endpoint, name: model.modelName, timeoutMs: model.timeoutMs, apiKey: model.credentials?.apiKey }, guardrails, guardrailModel,
             inputGuardrailDone: precheck?.done === true, precheckUsage: precheck?.usage,
-            history: key ? node.context().get(key) || [] : [], tools, context, maxIterations: Math.min(20, Math.max(1, Number(config.maxIterations) || 4)) });
+            history: key ? node.context().get(key) || [] : [], tools, context, parentSignal, maxIterations: Math.min(20, Math.max(1, Number(config.maxIterations) || 4)) });
           if (key) node.context().set(key, result.history.slice(-memory.maxMessages));
         } finally { if (key) activeSessions.delete(key); }
         msg.payload = result.output;
         msg.agent = { usage: result.usage, guardrailsUsage: result.guardrailUsage };
         return msg;
     };
+    node.orchestrateAgent = (msg, state) => orchestrate({ RED, node, config, msg, agent: node, state });
     node.on('input', async function (msg, send, done) {
       send = send || node.send.bind(node);
       try {
-        await node.runAgent(msg);
+        await node.orchestrateAgent(msg);
         send(msg);
         if (done) done();
       } catch (err) { sanitizeGuardrailError(msg, err); if (done) done(err); else node.error(err, msg); }

@@ -24,12 +24,20 @@ O usuário paga ou consome quota por chamadas adicionais ao modelo de guardrails
 
 ## Sessões por HTTP
 
-Para memória, configure o harness para ler, por exemplo, `X-Session-Id` e configure o node de memória no agente. Os modos header e propriedade de mensagem aceitam de 32 a 128 caracteres alfanuméricos, hífen ou sublinhado. Um identificador inválido produz erro; no fluxo HTTP, conecte Catch ao HTTP response para devolver o status 400 definido pelo harness.
+Para memória, configure o Agent para ler, por exemplo, `X-Session-Id` e configure o node de memória no agente. Os modos header e propriedade de mensagem aceitam de 32 a 128 caracteres alfanuméricos, hífen ou sublinhado. Um identificador inválido produz erro; no fluxo HTTP, conecte Catch ao HTTP response para devolver o status 400 definido pelo Agent.
 
-Use identificadores aleatórios e exclusivos por sessão. Eles não são uma forma de autenticação. Quem descobrir ou reutilizar um identificador poderá compartilhar seu histórico; o acesso ao endpoint deve ser autenticado e autorizado fora deste mecanismo. Não use dados reais em um endpoint aberto. O modo padrão do harness mantém compatibilidade com `msg.agentSessionId` fornecido pelo fluxo.
+Use identificadores aleatórios e exclusivos por sessão. Eles não são uma forma de autenticação. Quem descobrir ou reutilizar um identificador poderá compartilhar seu histórico; o acesso ao endpoint deve ser autenticado e autorizado fora deste mecanismo. Não use dados reais em um endpoint aberto. O modo padrão do Agent mantém compatibilidade com `msg.agentSessionId` fornecido pelo fluxo.
 
 ## Integrações e segurança
 
 O MCP aceita HTTPS Streamable HTTP e, opcionalmente, Bearer token. Especifique uma lista explícita de ferramentas permitidas. A conexão é aberta por execução e encerrada ao final. OAuth interativo, stdio e SSE legado não estão implementados. Antes de permitir ferramentas com efeitos externos, implemente autorização e confirmação apropriadas na ferramenta ou em outra camada confiável.
 
 O limite de mensagens da memória é por sessão. Não há TTL nem limite de sessões; planeje retenção e proteção do context store. Os logs de debug do Node-RED podem conter mensagens e dados recuperados, dependendo do fluxo. Configure controles de acesso, retenção, monitoramento e recursos externos conforme a implantação.
+
+## Delegação A2A
+
+O Agent pode selecionar **A2A gateway** e agentes diretamente. Cada gateway referencia Agents locais e **Remote agent**. O Agent expõe os agentes selecionados ao modelo como ferramentas, sujeitas aos guardrails. Um Agent local executa sua própria orquestração e recebe uma cópia da mensagem com a tarefa delegada no payload. Seus campos de contexto e sessão acompanham a chamada local.
+
+O Remote agent usa endpoint HTTPS JSON-RPC A2A 0.3, nome de ferramenta, descrição e token Bearer opcional. São suportados `message/send`, acompanhamento limitado por `tasks/get` e respostas textuais concluídas. Não há descoberta de Agent Card, OAuth interativo, streaming, arquivos, retomada de `input-required` ou manutenção de contexto remoto entre chamadas. Um timeout não cancela necessariamente a tarefa no servidor.
+
+O runtime recusa ciclos de delegação local, limita a profundidade local a quatro agentes e compartilha um limite de 20 delegações por execução. Esses limites não detectam ciclos internos de serviços remotos. A chamada remota envia a tarefa ao endpoint configurado; avalie previamente autorização, dados, efeitos externos e custos.

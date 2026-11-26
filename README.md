@@ -1,17 +1,17 @@
 # OCI Agent Framework for Node-RED
 
-Framework low-code para montar agentes de IA no Node-RED. Um **harness** coordena o agente, a recuperação RAG, as ferramentas MCP, a sessão e os guardrails. Modelos são acessados por endpoints compatíveis com OpenAI Chat Completions, incluindo endpoints compatíveis da OCI, OpenAI ou gateways como LiteLLM.
+Framework low-code para montar agentes de IA no Node-RED. O node **AI agent** incorpora o harness que coordena a recuperação RAG, as ferramentas MCP, a delegação A2A, a sessão e os guardrails. Modelos são acessados por endpoints compatíveis com OpenAI Chat Completions, incluindo endpoints compatíveis da OCI, OpenAI ou gateways como LiteLLM.
 
 O repositório também contém scripts para construir uma base RAG em Oracle AI Database, gerar embeddings no banco e expor ingestão e busca por Oracle REST Data Services (ORDS).
 
 ## O que está implementado
 
-- **Agent harness:** executa uma busca RAG opcional, abre sessões em servidores MCP, disponibiliza ferramentas permitidas e executa o agente.
-- **AI agent:** usa prompt, modelo, guardrails e memória configuráveis; suporta ciclo limitado de ferramentas e uma ferramenta HTTP adicional.
+- **AI agent:** incorpora o harness, executa buscas RAG, gerencia sessões MCP e delegação A2A, e usa prompt, modelo, guardrails e memória configuráveis. O node de harness anterior permanece compatível com fluxos existentes.
 - **MCP server:** configura acesso Streamable HTTP via HTTPS, token Bearer opcional e uma lista explícita de ferramentas permitidas.
+- **A2A gateway / Remote agent:** agrupam agentes locais e remotos para seleção no Agent. Agentes remotos usam JSON-RPC A2A sobre HTTPS.
 - **RAG ingest / RAG search:** chamam o serviço REST de ingestão e consulta. Cliente, projeto e demais entradas aceitam valores fixos ou propriedades de `msg`.
 - **Guardrails:** PII e moderação na entrada e saída, prompt injection na entrada, regras de negócio opcionais e seleção de um LLM avaliador. Todas as cinco verificações padrão vêm habilitadas e podem ser desativadas individualmente.
-- **Sessão e memória:** o harness obtém o identificador de um header HTTP, propriedade de `msg` ou `msg.agentSessionId` já preenchido. O histórico é mantido no context store do Node-RED.
+- **Sessão e memória:** o Agent obtém o identificador de um header HTTP, propriedade de `msg` ou `msg.agentSessionId` já preenchido. O histórico é mantido no context store do Node-RED.
 - **RAG Oracle:** textos são divididos em trechos, vetorizados por um modelo ONNX no banco e pesquisados por distância cosseno, com filtro por cliente e projeto.
 
 O diagrama e os contratos estão em [Arquitetura](docs/architecture.md). As etapas de construção do banco e da API estão em [Oracle RAG](docs/oracle-rag.md). O uso de modelos e as limitações estão em [Modelos, segurança e operação](docs/operation.md).
@@ -26,16 +26,16 @@ cd ~/.node-red
 npm install /caminho/para/oci-agent-framework-nodered
 ```
 
-Reinicie o Node-RED. Na paleta **AI**, adicione **AI agent**, **Agent harness**, e opcionalmente **RAG search**, **RAG ingest** e **MCP server**. O prompt, os modelos, a memória, os guardrails, a ferramenta HTTP e o serviço RAG são configurações compartilháveis.
+Reinicie o Node-RED. Na paleta **AI**, adicione **AI agent** e, conforme necessário, **RAG search**, **RAG ingest**, **MCP server**, **A2A gateway** e **Remote agent**. O prompt, os modelos, a memória, os guardrails, a ferramenta HTTP e o serviço RAG são configurações compartilháveis.
 
 ## Primeiro fluxo
 
 1. Configure um **AI agent** com prompt, modelo e guardrails. Opcionalmente, configure memória e uma ferramenta HTTP.
 2. Para RAG, configure a URL base HTTPS da API e o token no serviço RAG. Adicione **RAG search**, definindo cliente, projeto e consulta como valor fixo ou propriedade de `msg`.
 3. Para MCP, adicione **MCP server**, informe o endpoint HTTPS Streamable HTTP e os nomes exatos das ferramentas autorizadas. Informe o token Bearer quando necessário.
-4. No **Agent harness**, selecione o agente, o RAG e os servidores MCP disponíveis. Essas referências são feitas no editor; os componentes selecionados não precisam de fios entre si.
-5. Conecte a entrada do fluxo ao harness e a saída ao destino desejado. Não conecte o agente novamente à saída do harness: o harness já o executa.
-6. Para usar memória, configure a origem da sessão no harness e uma memória no agente. Ao usar HTTP, uma opção é ler o header `X-Session-Id`.
+4. Para A2A, adicione **Remote agent** para cada endpoint remoto e/ou outros **AI agent** locais. Se desejar, agrupe-os em **A2A gateway**. Informe a descrição de cada especialista.
+5. Na configuração do Agent coordenador, selecione o RAG, os servidores MCP, os gateways e/ou agentes A2A. As referências são feitas no editor; não são necessários fios entre esses componentes.
+6. Conecte a entrada e a saída do Agent ao fluxo. Para memória, configure o node de memória e a origem da sessão; em HTTP, uma opção é ler `X-Session-Id`.
 
 O texto de entrada padrão é `msg.payload`; a resposta também chega em `msg.payload`. Resultados da busca ficam em `msg.rag.documents`, e consumo informado pelos provedores fica em `msg.agent.usage` e `msg.agent.guardrailsUsage` nas execuções bem-sucedidas. Erros são encaminhados ao node **Catch**.
 
@@ -52,7 +52,7 @@ npm install
 npm test
 ```
 
-Os testes usam dublês e um servidor MCP local; não precisam de credenciais nem de serviços externos. A implantação deve ser validada no ambiente e com os provedores escolhidos.
+Os testes usam dublês e servidores MCP e A2A locais; não precisam de credenciais nem de serviços externos. A implantação deve ser validada no ambiente e com os provedores escolhidos.
 
 ## Licença
 

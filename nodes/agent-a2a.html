@@ -1,0 +1,19 @@
+<script type="text/javascript">
+RED.nodes.registerType('remote-agent',{category:'AI',color:'#c8d8f0',defaults:{name:{value:''},endpoint:{value:'',required:true},toolName:{value:'',required:true,validate:function(v){return /^[A-Za-z0-9_-]{1,64}$/.test(v);}},description:{value:'',required:true},timeoutMs:{value:30000,required:true,validate:RED.validators.number()}},credentials:{token:{type:'password'}},inputs:1,outputs:1,icon:'font-awesome/fa-globe',label:function(){return this.name||'Remote agent';}});
+RED.nodes.registerType('a2a-gateway',{category:'AI',color:'#c8d8f0',defaults:{name:{value:''},agents:{value:'[]'}},inputs:1,outputs:1,icon:'font-awesome/fa-exchange',label:function(){return this.name||'A2A gateway';},oneditprepare:function(){const select=$('#gateway-agents');let selected=[];try{selected=JSON.parse(this.agents||'[]');}catch(e){}RED.nodes.eachNode(function(n){if(n.type==='ai-agent'||n.type==='remote-agent')select.append($('<option>').val(n.id).text((n.name||n.type)+' ('+n.id+')'));});select.val(selected);},oneditsave:function(){$('#node-input-agents').val(JSON.stringify($('#gateway-agents').val()||[]));}});
+</script>
+<script type="text/html" data-template-name="remote-agent">
+ <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+ <div class="form-row"><label for="node-input-endpoint">Endpoint A2A</label><input id="node-input-endpoint" type="text" placeholder="https://.../a2a"></div>
+ <div class="form-row"><label for="node-input-toolName">Nome da função</label><input id="node-input-toolName" type="text"></div>
+ <div class="form-row"><label for="node-input-description">Descrição</label><input id="node-input-description" type="text"></div>
+ <div class="form-row"><label for="node-input-token">Token Bearer</label><input id="node-input-token" type="password"></div>
+ <div class="form-row"><label for="node-input-timeoutMs">Timeout (ms)</label><input id="node-input-timeoutMs" type="number" min="1000" max="120000"></div>
+</script>
+<script type="text/html" data-template-name="a2a-gateway">
+ <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+ <div class="form-row"><label for="gateway-agents">Agentes</label><select id="gateway-agents" multiple size="7" style="width:70%"></select><input id="node-input-agents" type="hidden"></div>
+ <div class="form-tips">Selecione Agents locais e Remote agents já adicionados. Use Ctrl/Cmd para seleção múltipla. O gateway deve ser selecionado no Agent coordenador.</div>
+</script>
+<script type="text/html" data-help-name="remote-agent"><p>Representa um agente A2A remoto por endpoint HTTPS JSON-RPC 2.0, nome de ferramenta, descrição e token Bearer opcional. Configure e selecione este node no A2A gateway ou no Agent.</p><p>Suporta message/send e acompanhamento limitado por tasks/get. Resultados textuais concluídos são enviados ao agente coordenador.</p></script>
+<script type="text/html" data-help-name="a2a-gateway"><p>Agrupa Agents locais e Remote agents para seleção no Agent coordenador. A seleção é explícita e ciclos de delegação são recusados.</p></script>
