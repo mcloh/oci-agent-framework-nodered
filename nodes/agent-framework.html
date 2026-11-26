@@ -12,6 +12,43 @@ RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:
  rag.val(node.rag||'');servers.val(selected(node.servers));agents.val([...chosen]);
  function update(){const mode=$('#node-input-sessionMode').val();$('#agent-session-header').toggle(mode==='http-header');$('#agent-session-property').toggle(mode==='msg-property');}$('#node-input-sessionMode').on('change',update);update();
 },oneditsave:function(){$('#node-input-servers').val(JSON.stringify($('#agent-servers').val()||[]));$('#node-input-a2aAgents').val(JSON.stringify($('#agent-a2a-agents').val()||[]));}});
+
+// Visual references only: these paths never become Node-RED message wires.
+(function(){
+ const svgNS='http://www.w3.org/2000/svg'; let layer, observer, frame;
+ function ids(value){try{const a=JSON.parse(value||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+ function schedule(){if(!frame)frame=requestAnimationFrame(function(){frame=0;draw();});}
+ function draw(){
+  const canvas=document.querySelector('#red-ui-workspace-chart .red-ui-workspace-chart-event-layer');
+  if(!canvas)return;
+  if(!layer || layer.parentNode!==canvas){
+   if(observer)observer.disconnect();
+   layer=document.createElementNS(svgNS,'g');layer.setAttribute('class','agent-framework-references');layer.setAttribute('pointer-events','none');
+   const node=canvas.querySelector('.red-ui-flow-node-group');const nodeLayer=node&&node.parentNode;
+   canvas.insertBefore(layer,nodeLayer&&nodeLayer.parentNode===canvas?nodeLayer:null);
+   observer=new MutationObserver(function(changes){if(changes.some(function(c){return c.target.classList&&c.target.classList.contains('red-ui-flow-node-group');}))schedule();});
+   observer.observe(canvas,{subtree:true,attributes:true,attributeFilter:['transform']});
+  }
+  while(layer.firstChild)layer.removeChild(layer.firstChild);
+  const workspace=RED.workspaces.active();
+  RED.nodes.eachNode(function(source){
+   if(source.type!=='ai-agent'||source.z!==workspace)return;
+   const references=ids(source.a2aAgents).map(function(id){return [id,'#7952b3'];})
+    .concat(ids(source.servers).map(function(id){return [id,'#2676ad'];}))
+    .concat(source.rag?[[source.rag,'#248767']]:[]);
+   references.forEach(function(ref){
+    const target=RED.nodes.node(ref[0]);if(!target||target.z!==workspace||!Number.isFinite(source.x)||!Number.isFinite(target.x))return;
+    const dx=target.x-source.x,dy=target.y-source.y, bend=Math.max(35,Math.abs(dx)*0.4);
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('d','M '+source.x+' '+source.y+' C '+(source.x+(dx>=0?bend:-bend))+' '+source.y+' '+(target.x-(dx>=0?bend:-bend))+' '+target.y+' '+target.x+' '+target.y);
+    path.setAttribute('fill','none');path.setAttribute('stroke',ref[1]);path.setAttribute('stroke-width','2');path.setAttribute('stroke-dasharray','5 5');path.setAttribute('opacity','0.8');path.setAttribute('vector-effect','non-scaling-stroke');
+    path.setAttribute('data-source',source.id);path.setAttribute('data-target',target.id);layer.appendChild(path);
+   });
+  });
+ }
+ ['workspace:change','workspace:clear','nodes:add','nodes:change','nodes:remove','deploy'].forEach(function(event){RED.events.on(event,schedule);});
+ setTimeout(schedule,0);
+})();
 </script>
 
 <script type="text/html" data-template-name="agent-prompt">

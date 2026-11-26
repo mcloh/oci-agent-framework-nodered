@@ -43,3 +43,7 @@ No painel **Agentes A2A**, o Agent seleciona diretamente outros Agents locais e 
 O Remote agent usa endpoint HTTPS JSON-RPC A2A 0.3, nome de ferramenta, descrição e token Bearer opcional. São suportados `message/send`, acompanhamento limitado por `tasks/get` e respostas textuais concluídas. Não há descoberta de Agent Card, OAuth interativo, streaming, arquivos, retomada de `input-required` ou manutenção de contexto remoto entre chamadas. Um timeout não cancela necessariamente a tarefa no servidor.
 
 O runtime recusa ciclos de delegação local, limita a profundidade local a quatro agentes e compartilha um limite de 20 delegações por execução. Esses limites não detectam ciclos internos de serviços remotos. A chamada remota envia a tarefa ao endpoint configurado; avalie previamente autorização, dados, efeitos externos e custos.
+
+## Referências visuais no editor
+
+O editor mostra linhas pontilhadas entre cada Agent e os nodes referenciados na mesma aba: roxo para agentes A2A, azul para servidores MCP e verde para RAG search. As linhas acompanham o movimento dos nodes e representam apenas a configuração: não são fios de mensagens. Referências em outras abas permanecem funcionais, mas não são desenhadas.
