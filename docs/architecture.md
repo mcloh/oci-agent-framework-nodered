@@ -1,6 +1,6 @@
 # Arquitetura implementada
 
-O **AI agent** incorpora o harness e é o ponto de coordenação da execução. Os nodes RAG, MCP e A2A são selecionados na configuração do Agent; a entrada e a saída do Agent são conectadas ao fluxo Node-RED por fios. O antigo node Agent harness continua executando fluxos legados e não aparece na paleta para novas montagens.
+O **AI agent** incorpora o harness e é o ponto de coordenação da execução. Os nodes RAG, MCP e A2A são selecionados na configuração do Agent; a entrada e a saída do Agent são conectadas ao fluxo Node-RED por fios.
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
     ING[RAG ingest] --> REST
 ```
 
-O Agent seleciona diretamente Agents locais e Remote agents; os componentes selecionados não precisam de fios entre si. O antigo node A2A gateway permanece apenas para compatibilidade com fluxos existentes e não aparece na paleta. A integração com o modelo usa Chat Completions e ferramentas no formato compatível com OpenAI. A implementação depende do comportamento real do provedor.
+O Agent seleciona diretamente Agents locais e Remote agents; os componentes selecionados não precisam de fios entre si. A integração com o modelo usa Chat Completions e ferramentas no formato compatível com OpenAI. A implementação depende do comportamento real do provedor.
 
 ## Ciclo de execução
 

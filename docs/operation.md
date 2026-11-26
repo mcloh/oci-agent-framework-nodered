@@ -36,7 +36,7 @@ O limite de mensagens da memória é por sessão. Não há TTL nem limite de ses
 
 ## Delegação A2A
 
-No painel **Agentes A2A**, o Agent seleciona diretamente outros Agents locais e **Remote agent**. O Agent expõe os agentes selecionados ao modelo como ferramentas, sujeitas aos guardrails. Um Agent local executa sua própria orquestração e recebe uma cópia da mensagem com a tarefa delegada no payload. Seus campos de contexto e sessão acompanham a chamada local. Referências antigas a gateways continuam executáveis; ao editar um Agent, referências legadas resolvidas são incorporadas à seleção direta. Quando há referências legadas não resolvidas, elas são preservadas e o editor apresenta um aviso para revisão.
+No painel **Agentes A2A**, o Agent seleciona diretamente outros Agents locais e **Remote agent**. O Agent expõe os agentes selecionados ao modelo como ferramentas, sujeitas aos guardrails. Um Agent local executa sua própria orquestração e recebe uma cópia da mensagem com a tarefa delegada no payload. Seus campos de contexto e sessão acompanham a chamada local.
 
 O Remote agent usa endpoint HTTPS JSON-RPC A2A 0.3, nome de ferramenta, descrição e token Bearer opcional. São suportados `message/send`, acompanhamento limitado por `tasks/get` e respostas textuais concluídas. Não há descoberta de Agent Card, OAuth interativo, streaming, arquivos, retomada de `input-required` ou manutenção de contexto remoto entre chamadas. Um timeout não cancela necessariamente a tarefa no servidor.
 

@@ -30,14 +30,14 @@ test('Remote agent aceita tarefa concluída e rejeita erro e endpoint inseguro',
   } finally { global.fetch = original; }
 });
 
-test('referências legadas de gateway continuam funcionando e ciclos são rejeitados', async () => {
+test('seleção direta disponibiliza Agent local e rejeita ciclos de delegação', async () => {
   const nodes = {}, RED = { nodes: { getNode: id => nodes[id] } }, node = { id: 'a', warn: () => {} };
   const child = { id: 'b', type: 'ai-agent', name: 'Especialista', agentDescription: 'Especialista local', orchestrateAgent: async (msg, state) => { assert.deepEqual(state.stack, ['a']); msg.payload = 'resposta local'; } };
-  nodes.b = child; nodes.g = { type: 'a2a-gateway', agents: '["b"]' };
+  nodes.b = child;
   const agent = { id: 'a', runAgent: async (msg, tools) => { assert.equal(tools.length, 1); assert.equal(tools[0].name, 'local_b'); assert.equal(tools[0].description, 'Especialista local'); msg.payload = await tools[0].invoke({ message: 'tarefa' }); } };
   const msg = { payload: 'entrada' };
-  await orchestrate({ RED, node, config: { a2aGateways: '["g"]', a2aAgents: '["b"]' }, msg, agent });
+  await orchestrate({ RED, node, config: { a2aAgents: '["b"]' }, msg, agent });
   assert.equal(msg.payload, 'resposta local');
-  nodes.g.agents = '["a"]'; nodes.a = { id: 'a', type: 'ai-agent', orchestrateAgent: async () => {} };
-  await assert.rejects(orchestrate({ RED, node, config: { a2aGateways: '["g"]' }, msg, agent }), /Ciclo/);
+  nodes.a = { id: 'a', type: 'ai-agent', orchestrateAgent: async () => {} };
+  await assert.rejects(orchestrate({ RED, node, config: { a2aAgents: '["a"]' }, msg, agent }), /Ciclo/);
 });

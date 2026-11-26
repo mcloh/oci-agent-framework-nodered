@@ -1,0 +1,11 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+test('registra os nodes suportados pelo framework', () => {
+  const types = [];
+  const RED = { nodes: { registerType: name => types.push(name) } };
+  for (const path of ['../nodes/agent-framework', '../nodes/agent-mcp', '../nodes/agent-a2a', '../nodes/agent-rag']) require(path)(RED);
+  for (const name of ['ai-agent', 'mcp-server', 'remote-agent', 'agent-rag-search', 'agent-rag-ingest']) assert.ok(types.includes(name), name);
+  assert.equal(types.length, new Set(types).size);
+});

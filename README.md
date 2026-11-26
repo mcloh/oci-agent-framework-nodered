@@ -6,7 +6,7 @@ O repositório também contém scripts para construir uma base RAG em Oracle AI 
 
 ## O que está implementado
 
-- **AI agent:** incorpora o harness, executa buscas RAG, gerencia sessões MCP e delegação A2A, e usa prompt, modelo, guardrails e memória configuráveis. O node de harness anterior permanece compatível com fluxos existentes.
+- **AI agent:** incorpora o harness, executa buscas RAG, gerencia sessões MCP e delegação A2A, e usa prompt, modelo, guardrails e memória configuráveis.
 - **MCP server:** configura acesso Streamable HTTP via HTTPS, token Bearer opcional e uma lista explícita de ferramentas permitidas.
 - **Remote agent:** representa um agente remoto para seleção direta no Agent, usando JSON-RPC A2A sobre HTTPS. Agents locais também podem ser selecionados.
 - **RAG ingest / RAG search:** chamam o serviço REST de ingestão e consulta. Cliente, projeto e demais entradas aceitam valores fixos ou propriedades de `msg`.
