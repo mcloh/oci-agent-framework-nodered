@@ -3,7 +3,7 @@ RED.nodes.registerType('agent-rag-config',{category:'config',defaults:{name:{val
 function ragInput(id, types) { $('#node-input-' + id).typedInput({typeField:'#node-input-' + id + 'Type',types:types}); }
 function commonDefaults() { return {name:{value:''},rag:{value:'',type:'agent-rag-config',required:true},client:{value:'client',required:true},clientType:{value:'msg'},project:{value:'project',required:true},projectType:{value:'msg'},text:{value:'payload',required:true},textType:{value:'msg'}}; }
 function setupInputs(names) { names.forEach(function(name){ ragInput(name,['msg','str']); }); }
-RED.nodes.registerType('agent-rag-search',{category:'AI',color:'#b5d8d3',defaults:Object.assign(commonDefaults(),{limit:{value:5,required:true},limitType:{value:'num'}}),inputs:1,outputs:1,icon:'font-awesome/fa-search',label:function(){return this.name||'RAG search';},oneditprepare:function(){setupInputs(['client','project','text']);ragInput('limit',['num','msg']);}});
+RED.nodes.registerType('agent-rag-search',{category:'AI',color:'#b5d8d3',defaults:Object.assign(commonDefaults(),{description:{value:'',validate:function(v){return typeof v==='string' && v.length<=500;}},limit:{value:5,required:true},limitType:{value:'num'}}),inputs:1,outputs:1,icon:'font-awesome/fa-search',label:function(){return this.name||'RAG search';},oneditprepare:function(){setupInputs(['client','project','text']);ragInput('limit',['num','msg']);}});
 RED.nodes.registerType('agent-rag-ingest',{category:'AI',color:'#b5d8d3',defaults:Object.assign(commonDefaults(),{source:{value:'source',required:true},sourceType:{value:'msg'},title:{value:'title'},titleType:{value:'msg'}}),inputs:1,outputs:1,icon:'font-awesome/fa-upload',label:function(){return this.name||'RAG ingest';},oneditprepare:function(){setupInputs(['client','project','text','source','title']);}});
 </script>
 <script type="text/html" data-template-name="agent-rag-config">
@@ -14,6 +14,7 @@ RED.nodes.registerType('agent-rag-ingest',{category:'AI',color:'#b5d8d3',default
 </script>
 <script type="text/html" data-template-name="agent-rag-search">
   <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+  <div class="form-row"><label for="node-input-description">Descrição</label><textarea id="node-input-description" rows="3" maxlength="500" style="width:70%" placeholder="Conteúdo e finalidade desta fonte de conhecimento (opcional)"></textarea></div>
   <div class="form-row"><label for="node-input-rag">Serviço RAG</label><input id="node-input-rag" type="text"></div>
   <div class="form-row"><label for="node-input-client">Cliente</label><input id="node-input-client" type="text"><input id="node-input-clientType" type="hidden"></div>
   <div class="form-row"><label for="node-input-project">Projeto</label><input id="node-input-project" type="text"><input id="node-input-projectType" type="hidden"></div>
@@ -29,5 +30,5 @@ RED.nodes.registerType('agent-rag-ingest',{category:'AI',color:'#b5d8d3',default
   <div class="form-row"><label for="node-input-title">Título</label><input id="node-input-title" type="text"><input id="node-input-titleType" type="hidden"></div>
   <div class="form-row"><label for="node-input-text">Conteúdo</label><input id="node-input-text" type="text"><input id="node-input-textType" type="hidden"></div>
 </script>
-<script type="text/html" data-help-name="agent-rag-search"><p>Configure cliente, projeto e consulta como texto fixo ou propriedade de <code>msg</code>; o limite aceita número ou propriedade de <code>msg</code>. Resultados em <code>msg.rag.documents</code>.</p></script>
+<script type="text/html" data-help-name="agent-rag-search"><p>Configure cliente, projeto e consulta como texto fixo ou propriedade de <code>msg</code>; o limite aceita número ou propriedade de <code>msg</code>. Resultados em <code>msg.rag.documents</code>. A descrição opcional explica ao agente o conteúdo e o escopo da fonte; não altera a busca.</p></script>
 <script type="text/html" data-help-name="agent-rag-ingest"><p>Configure cliente, projeto, fonte, título opcional e conteúdo como texto fixo ou propriedade de <code>msg</code>. Resultado em <code>msg.rag</code>.</p></script>

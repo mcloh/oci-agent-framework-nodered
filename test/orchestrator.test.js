@@ -42,3 +42,13 @@ test('orquestração extrai e valida a sessão antes de executar o agente', asyn
   await orchestrate({ RED, node, agent, config: { sessionMode: 'msg-property', sessionProperty: 'context.session' }, msg: { context: { session } } });
   assert.equal(received, session);
 });
+
+
+test('descrição RAG é incluída no contexto sem nova consulta e sem alterar documentos', async () => {
+  const { orchestrate } = require('../lib/orchestrator'); let calls = 0;
+  const nodes = { rag: { type: 'agent-rag-search', description: 'Políticas e ofertas TIM Pré', runRag: async msg => { calls++; msg.rag = { documents: [{ content: 'trecho' }] }; } } };
+  const agent = { id: 'a', runAgent: async (msg, tools, context) => { assert.deepEqual(JSON.parse(context), { descricao_da_fonte: 'Políticas e ofertas TIM Pré', documentos: [{ content: 'trecho' }] }); } };
+  const msg = { payload: 'consulta' };
+  await orchestrate({ RED: { nodes: { getNode: id => nodes[id] } }, node: { id: 'a', warn: () => {} }, config: { rag: 'rag' }, msg, agent });
+  assert.equal(calls, 1); assert.deepEqual(msg.rag.documents, [{ content: 'trecho' }]);
+});

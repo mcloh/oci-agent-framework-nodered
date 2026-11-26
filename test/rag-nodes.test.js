@@ -20,6 +20,7 @@ test('nodes enviam os contratos de ingestão e busca e preservam o payload', asy
     assert.deepEqual(seen[0].body, { client: 'c', project: 'p', source: 'doc', title: null, content: 'texto' });
     assert.deepEqual(seen[1].body, { client: 'c', project: 'p', text: 'consulta', limit: 5 });
     const configured = new types['agent-rag-search']({ rag: 'config', client: 'empresa', clientType: 'str', project: 'scope.project', projectType: 'msg', text: 'question', textType: 'msg', limit: 'options.limit', limitType: 'msg' });
+    assert.equal(new types['agent-rag-search']({ description: 'Ofertas TIM Pré' }).description, 'Ofertas TIM Pré');
     let output; let failure;
     await configured.handler({ scope: { project: 'projeto' }, question: 'busca', options: { limit: 3 } }, msg => { output = msg; }, err => { failure = err; });
     assert.equal(failure, undefined); assert.ok(output.rag);

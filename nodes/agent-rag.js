@@ -11,6 +11,7 @@ module.exports = function (RED) {
     function RagNode(config) {
       RED.nodes.createNode(this, config);
       const node = this;
+      if (operation === 'search') node.description = typeof config.description === 'string' ? config.description.trim().slice(0, 500) : '';
       node.runRag = async (msg) => {
           const settings = RED.nodes.getNode(config.rag);
           if (!settings) throw new Error('Configure o serviço RAG');
