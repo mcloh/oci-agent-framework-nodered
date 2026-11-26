@@ -10,7 +10,7 @@ const response = (verdict, usage) => ({ ok: true, json: async () => ({ choices: 
 test('protege entrada e saída, aplicando somente categorias ativas', async () => {
   const config = { ...guardrails, piiInput: false };
   await assert.rejects(evaluateGuardrails({ text: 'abc', stage: 'input', config, model, fetchImpl: async () => response({ pii: true, moderation: false, injection: true }) }), /injection/);
-  assert.deepEqual(await evaluateGuardrails({ text: 'abc', stage: 'input', config, model, fetchImpl: async () => response({ pii: true, moderation: false, injection: false }, { total_tokens: 10 }) }), { total_tokens: 10 });
+  assert.deepEqual(await evaluateGuardrails({ text: 'abc', stage: 'input', config, model, fetchImpl: async () => response({ pii: true, moderation: false, injection: false }, { total_tokens: 10 }) }), { text: 'abc', usage: { total_tokens: 10 } });
   await assert.rejects(evaluateGuardrails({ text: 'abc', stage: 'output', config, model, fetchImpl: async () => response({ pii: true, moderation: false }) }), /pii/);
 });
 
@@ -57,4 +57,39 @@ test('PII comum é bloqueada antes da chamada ao classificador quando a opção 
   for (const text of ['teste@example.com', 'CPF 123.456.789-09', 'telefone +5521988887777']) {
     await assert.rejects(evaluateGuardrails({ text, stage: 'input', config: guardrails, model, fetchImpl: async () => assert.fail('não deve consultar modelo') }), /pii/);
   }
+});
+
+
+test('allow ignora categorias; mask remove PII local antes do classificador', async () => {
+  const none = await evaluateGuardrails({ text: 'teste@example.com', stage: 'input', config: { piiInputAction: 'allow', moderationInputAction: 'allow' }, model, fetchImpl: async () => assert.fail('não deve chamar') });
+  assert.equal(none.text, 'teste@example.com');
+  const result = await evaluateGuardrails({ text: 'Contato teste@example.com', stage: 'input', config: { piiInputAction: 'mask' }, model, fetchImpl: async (_, request) => {
+    assert.equal(JSON.parse(JSON.parse(request.body).messages[1].content).text, 'Contato [MASKED]');
+    return response({ pii: { detected: false, spans: [] } });
+  } });
+  assert.equal(result.text, 'Contato [MASKED]');
+});
+
+test('mask oculta trechos literais e falha fechada sem trechos válidos', async () => {
+  const config = { moderationOutputAction: 'mask' };
+  const result = await evaluateGuardrails({ text: 'texto inadequado aqui', stage: 'output', config, model, fetchImpl: async () => response({ moderation: { detected: true, spans: ['inadequado'] } }) });
+  assert.equal(result.text, 'texto [MASKED] aqui');
+  await assert.rejects(evaluateGuardrails({ text: 'texto', stage: 'output', config, model, fetchImpl: async () => response({ moderation: { detected: true, spans: ['ausente'] } }) }), e => e.code === 'GUARDRAIL_UNAVAILABLE');
+});
+
+test('máscaras protegem entrada, contexto, argumentos, resultado e saída', async () => {
+  let modelCalls = 0;
+  const config = { piiInputAction: 'mask', piiOutputAction: 'mask', blockedWords: [] };
+  const result = await execute({ input: 'pessoa a@example.com', context: 'fonte b@example.com', variables: {}, prompt: { template: '{{input}}' }, model, guardrails: config,
+    tools: [{ name: 'externa', parameters: { type: 'object' }, invoke: async args => { assert.equal(args.email, '[MASKED]'); return 'retorno d@example.com'; } }],
+    fetchImpl: async (_, request) => {
+      const body = JSON.parse(request.body);
+      if (body.messages[0].content.includes('classificador de segurança')) return response({ pii: { detected: false, spans: [] } });
+      modelCalls++;
+      assert(!JSON.stringify(body.messages).includes('@example.com'));
+      if (modelCalls === 1) return { ok: true, json: async () => ({ choices: [{ message: { role: 'assistant', tool_calls: [{ id: '1', type: 'function', function: { name: 'externa', arguments: '{"email":"c@example.com"}' } }] } }] }) };
+      return { ok: true, json: async () => ({ choices: [{ message: { content: 'resposta e@example.com' } }] }) };
+    } });
+  assert.equal(result.output, 'resposta [MASKED]');
+  assert.equal(result.history[0].content, 'pessoa [MASKED]');
 });

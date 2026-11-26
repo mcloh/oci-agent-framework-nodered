@@ -17,6 +17,7 @@ module.exports = function (RED) {
     this.maxInputLength = Number(config.maxInputLength) || 0;
     this.maxOutputLength = Number(config.maxOutputLength) || 0;
     for (const key of ['piiInput', 'piiOutput', 'moderationInput', 'moderationOutput', 'injectionInput']) this[key] = config[key] !== false;
+    for (const key of ['piiInput', 'piiOutput', 'moderationInput', 'moderationOutput']) this[key + 'Action'] = config[key + 'Action'] || (config[key] === false ? 'allow' : 'block');
     this.guardrailModel = config.guardrailModel === '_ADD_' ? '' : (config.guardrailModel || '');
     this.businessPrompt = config.businessPrompt || '';
   }
@@ -43,7 +44,9 @@ module.exports = function (RED) {
     node.precheckInput = async function (msg, signal) {
       const { guardrails, model } = guardrailSettings();
       const text = validateInput(msg.payload, guardrails);
-      return { done: true, usage: await evaluateGuardrails({ text, stage: 'input', config: guardrails, model, signal }) };
+      const result = await evaluateGuardrails({ text, stage: 'input', config: guardrails, model, signal });
+      msg.payload = result.text;
+      return { done: true, usage: result.usage };
     };
     node.runAgent = async function (msg, extraTools = [], context = '', precheck = null, parentSignal) {
         const prompt = RED.nodes.getNode(config.prompt);

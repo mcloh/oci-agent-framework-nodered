@@ -10,7 +10,7 @@ O repositório também contém scripts para construir uma base RAG em Oracle AI 
 - **MCP server:** configura acesso Streamable HTTP via HTTPS, token Bearer opcional e uma lista explícita de ferramentas permitidas.
 - **Remote agent:** representa um agente remoto para seleção direta no Agent, usando JSON-RPC A2A sobre HTTPS. Agents locais também podem ser selecionados.
 - **RAG ingest / RAG search:** chamam o serviço REST de ingestão e consulta. Cliente, projeto e demais entradas aceitam valores fixos ou propriedades de `msg`.
-- **Guardrails:** PII e moderação na entrada e saída, prompt injection na entrada, regras de negócio opcionais e seleção de um LLM avaliador. Todas as cinco verificações padrão vêm habilitadas e podem ser desativadas individualmente.
+- **Guardrails:** PII e moderação na entrada e saída, prompt injection na entrada, regras de negócio opcionais e seleção de um LLM avaliador. PII e moderação permitem escolher allow, block ou mask separadamente para entrada e saída; prompt injection pode ser ativado ou desativado. O padrão é block.
 - **Sessão e memória:** o Agent obtém o identificador de um header HTTP, propriedade de `msg` ou `msg.agentSessionId` já preenchido. O histórico é mantido no context store do Node-RED.
 - **RAG Oracle:** textos são divididos em trechos, vetorizados por um modelo ONNX no banco e pesquisados por distância cosseno, com filtro por cliente e projeto.
 
