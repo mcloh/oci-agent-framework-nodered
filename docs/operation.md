@@ -46,4 +46,4 @@ O runtime recusa ciclos de delegação local, limita a profundidade local a quat
 
 ## Referências visuais no editor
 
-O editor mostra linhas pontilhadas entre cada Agent e os nodes referenciados na mesma aba: roxo para agentes A2A, azul para servidores MCP e verde para RAG search. As linhas acompanham o movimento dos nodes e representam apenas a configuração: não são fios de mensagens. Referências em outras abas permanecem funcionais, mas não são desenhadas.
+O editor mostra linhas sólidas com pontos de ancoragem nas bordas entre cada Agent e os nodes referenciados na mesma aba: roxo para agentes A2A, azul para servidores MCP e verde para RAG search. As linhas acompanham o movimento dos nodes e representam apenas a configuração: não são fios de mensagens. Referências em outras abas permanecem funcionais, mas não são desenhadas.

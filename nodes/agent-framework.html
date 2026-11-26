@@ -15,9 +15,20 @@ RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:
 
 // Visual references only: these paths never become Node-RED message wires.
 (function(){
- const svgNS='http://www.w3.org/2000/svg'; let layer, observer, frame;
+ const svgNS='http://www.w3.org/2000/svg'; let layer, anchors, observer, frame;
  function ids(value){try{const a=JSON.parse(value||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
  function schedule(){if(!frame)frame=requestAnimationFrame(function(){frame=0;draw();});}
+ function edge(node,other){
+  const el=document.getElementById(node.id),rect=el&&el.querySelector('rect.red-ui-flow-node');
+  const w=Number(rect&&rect.getAttribute('width'))||120,h=Number(rect&&rect.getAttribute('height'))||30;
+  const dx=other.x-node.x,dy=other.y-node.y;
+  if(!dx&&!dy)return {x:node.x+w/2,y:node.y,nx:1,ny:0};
+  const tx=dx?Math.abs(w/2/dx):Infinity,ty=dy?Math.abs(h/2/dy):Infinity,t=Math.min(tx,ty);
+  return {x:node.x+dx*t,y:node.y+dy*t,nx:tx<ty?Math.sign(dx):0,ny:ty<=tx?Math.sign(dy):0};
+ }
+ function dot(point,color){
+  const circle=document.createElementNS(svgNS,'circle');circle.setAttribute('cx',point.x);circle.setAttribute('cy',point.y);circle.setAttribute('r','3.5');circle.setAttribute('fill',color);circle.setAttribute('stroke','#fff');circle.setAttribute('stroke-width','1');circle.setAttribute('vector-effect','non-scaling-stroke');anchors.appendChild(circle);
+ }
  function draw(){
   const canvas=document.querySelector('#red-ui-workspace-chart .red-ui-workspace-chart-event-layer');
   if(!canvas)return;
@@ -26,10 +37,12 @@ RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:
    layer=document.createElementNS(svgNS,'g');layer.setAttribute('class','agent-framework-references');layer.setAttribute('pointer-events','none');
    const node=canvas.querySelector('.red-ui-flow-node-group');const nodeLayer=node&&node.parentNode;
    canvas.insertBefore(layer,nodeLayer&&nodeLayer.parentNode===canvas?nodeLayer:null);
+   anchors=document.createElementNS(svgNS,'g');anchors.setAttribute('class','agent-framework-anchors');anchors.setAttribute('pointer-events','none');canvas.appendChild(anchors);
    observer=new MutationObserver(function(changes){if(changes.some(function(c){return c.target.classList&&c.target.classList.contains('red-ui-flow-node-group');}))schedule();});
    observer.observe(canvas,{subtree:true,attributes:true,attributeFilter:['transform']});
   }
   while(layer.firstChild)layer.removeChild(layer.firstChild);
+  while(anchors.firstChild)anchors.removeChild(anchors.firstChild);
   const workspace=RED.workspaces.active();
   RED.nodes.eachNode(function(source){
    if(source.type!=='ai-agent'||source.z!==workspace)return;
@@ -38,11 +51,12 @@ RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:
     .concat(source.rag?[[source.rag,'#248767']]:[]);
    references.forEach(function(ref){
     const target=RED.nodes.node(ref[0]);if(!target||target.z!==workspace||!Number.isFinite(source.x)||!Number.isFinite(target.x))return;
-    const dx=target.x-source.x,dy=target.y-source.y, bend=Math.max(35,Math.abs(dx)*0.4);
+    const start=edge(source,target),end=edge(target,source);
+    const bend=Math.max(30,Math.min(120,Math.hypot(end.x-start.x,end.y-start.y)*0.35));
     const path=document.createElementNS(svgNS,'path');
-    path.setAttribute('d','M '+source.x+' '+source.y+' C '+(source.x+(dx>=0?bend:-bend))+' '+source.y+' '+(target.x-(dx>=0?bend:-bend))+' '+target.y+' '+target.x+' '+target.y);
-    path.setAttribute('fill','none');path.setAttribute('stroke',ref[1]);path.setAttribute('stroke-width','2');path.setAttribute('stroke-dasharray','5 5');path.setAttribute('opacity','0.8');path.setAttribute('vector-effect','non-scaling-stroke');
-    path.setAttribute('data-source',source.id);path.setAttribute('data-target',target.id);layer.appendChild(path);
+    path.setAttribute('d','M '+start.x+' '+start.y+' C '+(start.x+start.nx*bend)+' '+(start.y+start.ny*bend)+' '+(end.x+end.nx*bend)+' '+(end.y+end.ny*bend)+' '+end.x+' '+end.y);
+    path.setAttribute('fill','none');path.setAttribute('stroke',ref[1]);path.setAttribute('stroke-width','2');path.setAttribute('opacity','0.8');path.setAttribute('vector-effect','non-scaling-stroke');
+    path.setAttribute('data-source',source.id);path.setAttribute('data-target',target.id);layer.appendChild(path);dot(start,ref[1]);dot(end,ref[1]);
    });
   });
  }

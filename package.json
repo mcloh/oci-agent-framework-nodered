@@ -1,6 +1,6 @@
 {
   "name": "node-red-agent-framework",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Nodes Node-RED para composição low-code de agentes de IA",
   "license": "UNLICENSED",
   "engines": {
