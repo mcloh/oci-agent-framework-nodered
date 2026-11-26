@@ -1,0 +1,22 @@
+{
+  "name": "node-red-agent-framework",
+  "version": "0.4.1",
+  "description": "Nodes Node-RED para composição low-code de agentes de IA",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "node-red": {
+    "nodes": {
+      "agent-framework": "nodes/agent-framework.js",
+      "agent-rag": "nodes/agent-rag.js",
+      "agent-harness": "nodes/agent-harness.js"
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}

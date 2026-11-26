@@ -1,0 +1,56 @@
+<script type="text/javascript">
+RED.nodes.registerType('agent-prompt',{category:'config',defaults:{name:{value:''},template:{value:'Você é um assistente útil.',required:true}},label:function(){return this.name||'prompt';}});
+RED.nodes.registerType('agent-model',{category:'config',defaults:{name:{value:''},endpoint:{value:'',required:true},modelName:{value:'',required:true},timeoutMs:{value:30000,validate:RED.validators.number()}},credentials:{apiKey:{type:'password'}},label:function(){return this.name||this.modelName||'modelo';}});
+RED.nodes.registerType('agent-guardrails',{category:'config',defaults:{name:{value:''},blockedWords:{value:''},maxInputLength:{value:0,validate:RED.validators.number()},maxOutputLength:{value:0,validate:RED.validators.number()},piiInput:{value:true},piiOutput:{value:true},moderationInput:{value:true},moderationOutput:{value:true},injectionInput:{value:true},guardrailModel:{value:'',type:'agent-model',required:false},businessPrompt:{value:''}},label:function(){return this.name||'guardrails';},oneditprepare:function(){const node=this;['piiInput','piiOutput','moderationInput','moderationOutput','injectionInput'].forEach(function(key){if(node[key]===undefined)$('#node-config-input-'+key).prop('checked',true);});}});
+RED.nodes.registerType('agent-tool-http',{category:'config',defaults:{name:{value:''},toolName:{value:'',required:true},description:{value:''},endpoint:{value:'',required:true},schema:{value:'{"type":"object","properties":{}}',required:true}},credentials:{apiKey:{type:'password'}},label:function(){return this.name||this.toolName||'ferramenta HTTP';}});
+RED.nodes.registerType('agent-memory',{category:'config',defaults:{name:{value:''},maxMessages:{value:20,validate:RED.validators.number()}},label:function(){return this.name||'memória';}});
+RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:{value:''},prompt:{value:'',type:'agent-prompt',required:true},model:{value:'',type:'agent-model',required:true},guardrails:{value:'',type:'agent-guardrails',required:true},tool:{value:'',type:'agent-tool-http',required:false},memory:{value:'',type:'agent-memory',required:false},maxIterations:{value:4,validate:RED.validators.number()}},inputs:1,outputs:1,icon:'font-awesome/fa-magic',label:function(){return this.name||'AI agent';}});
+</script>
+
+<script type="text/html" data-template-name="agent-prompt">
+  <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
+  <div class="form-row"><label for="node-config-input-template">Prompt</label><textarea id="node-config-input-template" rows="8" style="width:70%"></textarea></div>
+</script>
+<script type="text/html" data-template-name="agent-model">
+  <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
+  <div class="form-row"><label for="node-config-input-endpoint">Endpoint</label><input id="node-config-input-endpoint" type="text" placeholder="https://.../v1/chat/completions"></div>
+  <div class="form-row"><label for="node-config-input-modelName">Modelo</label><input id="node-config-input-modelName" type="text"></div>
+  <div class="form-row"><label for="node-config-input-apiKey">API key</label><input id="node-config-input-apiKey" type="password"></div>
+  <div class="form-row"><label for="node-config-input-timeoutMs">Timeout (ms)</label><input id="node-config-input-timeoutMs" type="number" min="1"></div>
+</script>
+<script type="text/html" data-template-name="agent-guardrails">
+  <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
+  <div class="form-row"><label for="node-config-input-guardrailModel">LLM guardrails</label><input id="node-config-input-guardrailModel" type="text"></div>
+  <div class="form-tips">Sem modelo específico, usa o modelo do agente. Cada avaliação habilitada faz chamadas adicionais ao LLM.</div>
+  <div class="form-row"><label for="node-config-input-piiInput">PII entrada</label><input id="node-config-input-piiInput" type="checkbox" style="width:auto"></div>
+  <div class="form-row"><label for="node-config-input-piiOutput">PII saída</label><input id="node-config-input-piiOutput" type="checkbox" style="width:auto"></div>
+  <div class="form-row"><label for="node-config-input-moderationInput">Moderação entrada</label><input id="node-config-input-moderationInput" type="checkbox" style="width:auto"></div>
+  <div class="form-row"><label for="node-config-input-moderationOutput">Moderação saída</label><input id="node-config-input-moderationOutput" type="checkbox" style="width:auto"></div>
+  <div class="form-row"><label for="node-config-input-injectionInput">Prompt injection</label><input id="node-config-input-injectionInput" type="checkbox" style="width:auto"></div>
+  <div class="form-row"><label for="node-config-input-businessPrompt">Regras de negócio</label><textarea id="node-config-input-businessPrompt" rows="5" style="width:70%" placeholder="Opcional: critérios de bloqueio aplicados à entrada e à saída"></textarea></div>
+  <div class="form-row"><label for="node-config-input-blockedWords">Termos bloqueados</label><textarea id="node-config-input-blockedWords" rows="5" style="width:70%" placeholder="Um termo por linha"></textarea></div>
+  <div class="form-row"><label for="node-config-input-maxInputLength">Máx. entrada</label><input id="node-config-input-maxInputLength" type="number" min="0"></div>
+  <div class="form-row"><label for="node-config-input-maxOutputLength">Máx. saída</label><input id="node-config-input-maxOutputLength" type="number" min="0"></div>
+</script>
+<script type="text/html" data-template-name="ai-agent">
+  <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+  <div class="form-row"><label for="node-input-prompt">Prompt</label><input id="node-input-prompt" type="text"></div>
+  <div class="form-row"><label for="node-input-model">Modelo</label><input id="node-input-model" type="text"></div>
+  <div class="form-row"><label for="node-input-guardrails">Guardrails</label><input id="node-input-guardrails" type="text"></div>
+  <div class="form-row"><label for="node-input-tool">Ferramenta HTTP</label><input id="node-input-tool" type="text"></div>
+  <div class="form-row"><label for="node-input-memory">Memória</label><input id="node-input-memory" type="text"></div>
+  <div class="form-row"><label for="node-input-maxIterations">Máx. iterações</label><input id="node-input-maxIterations" type="number" min="1" max="20"></div>
+</script>
+<script type="text/html" data-template-name="agent-tool-http">
+  <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
+  <div class="form-row"><label for="node-config-input-toolName">Nome da função</label><input id="node-config-input-toolName" type="text"></div>
+  <div class="form-row"><label for="node-config-input-description">Descrição</label><input id="node-config-input-description" type="text"></div>
+  <div class="form-row"><label for="node-config-input-endpoint">Endpoint POST</label><input id="node-config-input-endpoint" type="text"></div>
+  <div class="form-row"><label for="node-config-input-apiKey">API key</label><input id="node-config-input-apiKey" type="password"></div>
+  <div class="form-row"><label for="node-config-input-schema">JSON Schema</label><textarea id="node-config-input-schema" rows="6" style="width:70%"></textarea></div>
+</script>
+<script type="text/html" data-template-name="agent-memory">
+  <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
+  <div class="form-row"><label for="node-config-input-maxMessages">Máx. mensagens</label><input id="node-config-input-maxMessages" type="number" min="2"></div>
+</script>
+<script type="text/html" data-help-name="ai-agent"><p>Envia <code>msg.payload</code> ao modelo e devolve o texto em <code>msg.payload</code>. Configure prompt, modelo e guardrails. Erros são encaminhados ao node Catch.</p></script>
