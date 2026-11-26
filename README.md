@@ -8,7 +8,7 @@ O repositório também contém scripts para construir uma base RAG em Oracle AI 
 
 - **AI agent:** incorpora o harness, executa buscas RAG, gerencia sessões MCP e delegação A2A, e usa prompt, modelo, guardrails e memória configuráveis. O node de harness anterior permanece compatível com fluxos existentes.
 - **MCP server:** configura acesso Streamable HTTP via HTTPS, token Bearer opcional e uma lista explícita de ferramentas permitidas.
-- **A2A gateway / Remote agent:** agrupam agentes locais e remotos para seleção no Agent. Agentes remotos usam JSON-RPC A2A sobre HTTPS.
+- **Remote agent:** representa um agente remoto para seleção direta no Agent, usando JSON-RPC A2A sobre HTTPS. Agents locais também podem ser selecionados.
 - **RAG ingest / RAG search:** chamam o serviço REST de ingestão e consulta. Cliente, projeto e demais entradas aceitam valores fixos ou propriedades de `msg`.
 - **Guardrails:** PII e moderação na entrada e saída, prompt injection na entrada, regras de negócio opcionais e seleção de um LLM avaliador. Todas as cinco verificações padrão vêm habilitadas e podem ser desativadas individualmente.
 - **Sessão e memória:** o Agent obtém o identificador de um header HTTP, propriedade de `msg` ou `msg.agentSessionId` já preenchido. O histórico é mantido no context store do Node-RED.
@@ -26,15 +26,15 @@ cd ~/.node-red
 npm install /caminho/para/oci-agent-framework-nodered
 ```
 
-Reinicie o Node-RED. Na paleta **AI**, adicione **AI agent** e, conforme necessário, **RAG search**, **RAG ingest**, **MCP server**, **A2A gateway** e **Remote agent**. O prompt, os modelos, a memória, os guardrails, a ferramenta HTTP e o serviço RAG são configurações compartilháveis.
+Reinicie o Node-RED. Na paleta **AI**, adicione **AI agent** e, conforme necessário, **RAG search**, **RAG ingest**, **MCP server** e **Remote agent**. O prompt, os modelos, a memória, os guardrails, a ferramenta HTTP e o serviço RAG são configurações compartilháveis.
 
 ## Primeiro fluxo
 
 1. Configure um **AI agent** com prompt, modelo e guardrails. Opcionalmente, configure memória e uma ferramenta HTTP.
 2. Para RAG, configure a URL base HTTPS da API e o token no serviço RAG. Adicione **RAG search**, definindo cliente, projeto e consulta como valor fixo ou propriedade de `msg`.
 3. Para MCP, adicione **MCP server**, informe o endpoint HTTPS Streamable HTTP e os nomes exatos das ferramentas autorizadas. Informe o token Bearer quando necessário.
-4. Para A2A, adicione **Remote agent** para cada endpoint remoto e/ou outros **AI agent** locais. Se desejar, agrupe-os em **A2A gateway**. Informe a descrição de cada especialista.
-5. Na configuração do Agent coordenador, selecione o RAG, os servidores MCP, os gateways e/ou agentes A2A. As referências são feitas no editor; não são necessários fios entre esses componentes.
+4. Para A2A, adicione **Remote agent** para cada endpoint remoto e/ou outros **AI agent** locais. Informe a descrição de cada especialista.
+5. Na configuração do Agent coordenador, selecione o RAG, os servidores MCP e os agentes A2A. As referências são feitas no editor; não são necessários fios entre esses componentes.
 6. Conecte a entrada e a saída do Agent ao fluxo. Para memória, configure o node de memória e a origem da sessão; em HTTP, uma opção é ler `X-Session-Id`.
 
 O texto de entrada padrão é `msg.payload`; a resposta também chega em `msg.payload`. Resultados da busca ficam em `msg.rag.documents`, e consumo informado pelos provedores fica em `msg.agent.usage` e `msg.agent.guardrailsUsage` nas execuções bem-sucedidas. Erros são encaminhados ao node **Catch**.

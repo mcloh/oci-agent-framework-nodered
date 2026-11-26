@@ -30,7 +30,7 @@ test('Remote agent aceita tarefa concluída e rejeita erro e endpoint inseguro',
   } finally { global.fetch = original; }
 });
 
-test('gateway disponibiliza Agent local e rejeita ciclos de delegação', async () => {
+test('referências legadas de gateway continuam funcionando e ciclos são rejeitados', async () => {
   const nodes = {}, RED = { nodes: { getNode: id => nodes[id] } }, node = { id: 'a', warn: () => {} };
   const child = { id: 'b', type: 'ai-agent', name: 'Especialista', agentDescription: 'Especialista local', orchestrateAgent: async (msg, state) => { assert.deepEqual(state.stack, ['a']); msg.payload = 'resposta local'; } };
   nodes.b = child; nodes.g = { type: 'a2a-gateway', agents: '["b"]' };

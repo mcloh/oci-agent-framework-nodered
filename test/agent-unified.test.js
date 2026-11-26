@@ -60,7 +60,7 @@ test('Agent unificado delega a outro Agent local e integra a resposta', async ()
   } finally { global.fetch = original; }
 });
 
-test('Agent usa Remote agent referenciado por gateway A2A', async () => {
+test('Agent usa Remote agent selecionado diretamente', async () => {
   const types = {}, nodes = {}, calls = [];
   const RED = { util: { getMessageProperty: (msg, path) => path.split('.').reduce((v, k) => v?.[k], msg) }, nodes: {
     registerType: (name, fn) => { types[name] = fn; },
@@ -71,8 +71,7 @@ test('Agent usa Remote agent referenciado por gateway A2A', async () => {
   nodes.prompt = { template: 'Responda.' }; nodes.model = { endpoint: 'https://model.example/chat', modelName: 'model', timeoutMs: 2000 };
   nodes.guards = { blockedWords: [], piiInput: false, piiOutput: false, moderationInput: false, moderationOutput: false, injectionInput: false };
   nodes.remote = { id: 'remote', type: 'remote-agent', endpoint: 'https://remote.example/a2a', toolName: 'remote_consulta', description: 'Especialista remoto' };
-  nodes.gateway = { id: 'gateway', type: 'a2a-gateway', agents: '["remote"]' };
-  const agent = new types['ai-agent']({ id: 'parent', type: 'ai-agent', prompt: 'prompt', model: 'model', guardrails: 'guards', a2aGateways: '["gateway"]' });
+  const agent = new types['ai-agent']({ id: 'parent', type: 'ai-agent', prompt: 'prompt', model: 'model', guardrails: 'guards', a2aAgents: '["remote"]' });
   const original = global.fetch;
   global.fetch = async (url, request) => {
     const body = JSON.parse(request.body);

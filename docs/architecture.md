@@ -13,9 +13,8 @@ flowchart LR
     REST --> DB[(Oracle AI Database)]
     DB --> ONNX[Modelo ONNX de embeddings]
     A --> MCP[MCP servers permitidos]
-    A --> GW[A2A gateway]
-    GW --> LOCAL[Agents locais]
-    GW --> REMOTE[Remote agents]
+    A --> LOCAL[Agents locais]
+    A --> REMOTE[Remote agents]
     REMOTE --> A2A[Serviços A2A externos]
     A --> P[Prompt]
     A --> M[Modelo Chat Completions]
@@ -27,7 +26,7 @@ flowchart LR
     ING[RAG ingest] --> REST
 ```
 
-O Agent também pode selecionar diretamente Agents locais e Remote agents. O gateway agrupa referências para facilitar a composição; os componentes selecionados não precisam de fios entre si. A integração com o modelo usa Chat Completions e ferramentas no formato compatível com OpenAI. A implementação depende do comportamento real do provedor.
+O Agent seleciona diretamente Agents locais e Remote agents; os componentes selecionados não precisam de fios entre si. O antigo node A2A gateway permanece apenas para compatibilidade com fluxos existentes e não aparece na paleta. A integração com o modelo usa Chat Completions e ferramentas no formato compatível com OpenAI. A implementação depende do comportamento real do provedor.
 
 ## Ciclo de execução
 
