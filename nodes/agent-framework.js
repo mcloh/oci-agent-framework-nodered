@@ -18,6 +18,7 @@ module.exports = function (RED) {
     this.maxOutputLength = Number(config.maxOutputLength) || 0;
     for (const key of ['piiInput', 'piiOutput', 'moderationInput', 'moderationOutput', 'injectionInput']) this[key] = config[key] !== false;
     for (const key of ['piiInput', 'piiOutput', 'moderationInput', 'moderationOutput']) this[key + 'Action'] = config[key + 'Action'] || (config[key] === false ? 'allow' : 'block');
+    this.piiToolAction = config.piiToolAction || '';
     this.guardrailModel = config.guardrailModel === '_ADD_' ? '' : (config.guardrailModel || '');
     this.businessPrompt = config.businessPrompt || '';
   }

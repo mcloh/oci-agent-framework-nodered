@@ -93,3 +93,13 @@ test('máscaras protegem entrada, contexto, argumentos, resultado e saída', asy
   assert.equal(result.output, 'resposta [MASKED]');
   assert.equal(result.history[0].content, 'pessoa [MASKED]');
 });
+
+
+test('ação PII de ferramentas pode preservar argumentos e manter máscara na resposta', async () => {
+  const config = { piiOutputAction: 'mask', piiToolAction: 'allow' };
+  const text = '{"phone":"+5511998765432"}';
+  const tool = await evaluateGuardrails({ text, stage: 'tool', config, model, fetchImpl: async () => assert.fail('PII de ferramenta permitida') });
+  assert.equal(tool.text, text);
+  const output = await evaluateGuardrails({ text, stage: 'output', config, model, fetchImpl: async () => response({ pii: false }) });
+  assert.equal(output.text, '{"phone":"[MASKED]"}');
+});
