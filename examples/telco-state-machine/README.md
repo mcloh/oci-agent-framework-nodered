@@ -14,8 +14,8 @@ Para usar em outro fluxo, substitua os IDs `local_...` pelos IDs dos especialist
 
 A aba **Telco Agent** expõe o mesmo subfluxo por A2A e por HTTP. As entradas e saídas usam os nodes de protocolo correspondentes, com debug para acompanhar as mensagens.
 
-![Fluxo Telco no Node-RED com entradas A2A e HTTP ligadas ao subfluxo do agente](../../docs/nodered-example-1.png)
+![Fluxo Telco no Node-RED com entradas A2A e HTTP ligadas ao subfluxo do agente](nodered-example-1.png)
 
 No subfluxo, o **Agente Telco** coordena os especialistas, o RAG e os servidores MCP selecionados. As linhas coloridas representam essas referências de configuração; a saída do agente segue para o fluxo e para a gravação de logs no Oracle.
 
-![Subfluxo do Agente Telco com especialistas, RAG, servidores MCP e gravação de logs](../../docs/nodered-example-2.png)
+![Subfluxo do Agente Telco com especialistas, RAG, servidores MCP e gravação de logs](nodered-example-2.png)
