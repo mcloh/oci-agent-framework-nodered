@@ -1,6 +1,7 @@
 'use strict';
 const path = require('node:path');
 const oracledb = require('oracledb');
+const crypto = require('node:crypto');
 const store = require('../lib/oracle-agent-logs');
 
 module.exports = function (RED) {
@@ -47,6 +48,28 @@ module.exports = function (RED) {
       }
     });
   }
+  function AgentLogsAccess(config) {
+    RED.nodes.createNode(this, config);
+    const node = this;
+    node.on('input', (msg, send, done) => {
+      send = send || node.send.bind(node);
+      const token = node.credentials?.token || '';
+      const authorization = msg.req?.headers?.authorization || '';
+      const provided = /^Bearer ([^\s]+)$/i.exec(authorization)?.[1] || '';
+      const digest = value => crypto.createHash('sha256').update(value).digest();
+      msg.headers = { ...(msg.headers || {}), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+      if (token.length < 32 || !provided || !crypto.timingSafeEqual(digest(token), digest(provided))) {
+        msg.statusCode = 401; msg.payload = { error: 'unauthorized' }; send([null, msg]); if (done) done(); return;
+      }
+      try {
+        msg.logQuery = store.parseQuery(msg.req?.method === 'POST' ? msg.payload : (msg.req?.query || {}));
+        send([msg, null]); if (done) done();
+      } catch {
+        msg.statusCode = 400; msg.payload = { error: 'invalid_filter' }; send([null, msg]); if (done) done();
+      }
+    });
+  }
   RED.nodes.registerType('oracle-db-config', OracleConnection, { credentials: { password: { type: 'password' }, walletPassword: { type: 'password' } } });
   RED.nodes.registerType('oracle-agent-logs', OracleAgentLogs);
+  RED.nodes.registerType('agent-logs-access', AgentLogsAccess, { credentials: { token: { type: 'password' } } });
 };

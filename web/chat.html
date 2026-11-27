@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Conversa | Assistente Telco</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#152a32;background:#edf3f2;font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-height:100dvh}button,textarea{font:inherit}button{cursor:pointer}button:focus-visible,textarea:focus-visible{outline:3px solid #40b8a8;outline-offset:3px}.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100dvh}.sidebar{background:#0d3032;color:#e4f3ed;padding:32px 26px;display:flex;flex-direction:column;gap:36px}.brand{display:flex;gap:12px;align-items:center}.brand-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#c7f5d4;color:#10473b;font-weight:800;font-size:19px}.brand strong{font-size:16px;letter-spacing:.01em;display:block}.brand small{font-size:12px;color:#a5c9bd;display:block;margin-top:3px;letter-spacing:.12em;text-transform:uppercase}.sidebar-copy{margin-top:25px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}.sidebar .eyebrow{color:#9bd9bf}.sidebar h1{font-size:27px;line-height:1.2;letter-spacing:-.035em;margin:13px 0}.sidebar p{font-size:14px;line-height:1.65;color:#bfd7cd;margin:0}.sidebar-footer{margin-top:auto;border-top:1px solid #355954;padding-top:20px}.sidebar-footer p{font-size:13px}.main{display:flex;flex-direction:column;min-width:0;height:100dvh}.topbar{height:82px;padding:0 clamp(20px,4vw,64px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #dbe6e2;gap:15px}.top-title{font-weight:700;font-size:16px}.top-subtitle{display:block;color:#687e7b;font-size:13px;font-weight:400;margin-top:3px}.new-chat{display:flex;align-items:center;gap:8px;border:1px solid #ccdcd5;border-radius:10px;background:#fff;color:#244941;padding:10px 13px;font-size:14px;font-weight:650;white-space:nowrap}.new-chat:hover{background:#f1f8f4}.new-chat:disabled{opacity:.5;cursor:not-allowed}.conversation{flex:1;overflow-y:auto;scroll-behavior:smooth;padding:36px clamp(20px,4vw,64px) 26px}.inner{max-width:820px;margin:auto}.welcome{padding:28px 0 20px}.welcome-mark{width:48px;height:48px;border-radius:15px;background:#d6f5e4;color:#167455;display:grid;place-items:center;margin-bottom:22px}.welcome h2{font-size:clamp(25px,3vw,34px);line-height:1.2;letter-spacing:-.04em;margin:0 0 12px}.welcome p{color:#59726c;line-height:1.65;font-size:16px;max-width:610px;margin:0}.suggestions{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 8px}.suggestion{background:#fff;border:1px solid #d5e4dd;border-radius:11px;padding:12px 14px;color:#315e52;text-align:left;font-size:14px;font-weight:600}.suggestion:hover{border-color:#6daf95;background:#f6fffa}.messages{display:flex;flex-direction:column;gap:25px;margin-top:24px}.message{display:flex;align-items:flex-start;gap:12px}.message.user{flex-direction:row-reverse}.avatar{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#d4f2e0;color:#176745;font-size:14px;font-weight:800}.user .avatar{background:#e4eaea;color:#516862}.message-body{max-width:min(690px,88%);min-width:0}.message-label{font-size:12px;color:#6c837c;font-weight:700;margin:0 2px 7px}.user .message-label{text-align:right}.bubble{background:#fff;border:1px solid #dfeae4;border-radius:4px 16px 16px 16px;padding:15px 18px;color:#253b38;line-height:1.6;overflow-wrap:anywhere;font-size:15px}.user .bubble{border-radius:16px 4px 16px 16px;background:#174e42;color:#fff;border-color:#174e42;white-space:pre-wrap}.bubble p{margin:0 0 9px}.bubble p:last-child{margin:0}.bubble ul{padding-left:22px;margin:8px 0}.table-wrap{overflow-x:auto;margin:12px 0}.bubble table{border-collapse:collapse;width:100%;font-size:14px}.bubble th,.bubble td{border:1px solid #dbe7df;padding:7px 10px;text-align:left}.bubble th{background:#eef7f1}.error .bubble{border-color:#f0c1b6;background:#fff8f5;color:#813e33}.loading .bubble{color:#627c73}.loading-dots::after{content:'…';animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.2}}.composer-wrap{background:linear-gradient(0deg,#edf3f2 75%,transparent);padding:12px clamp(20px,4vw,64px) 24px}.composer{max-width:820px;margin:auto;background:#fff;border:1px solid #cbded4;border-radius:16px;padding:12px 12px 10px 17px;box-shadow:0 8px 30px #1b4e3710}.compose-row{display:flex;align-items:flex-end;gap:12px}textarea{width:100%;resize:none;border:0;outline:none!important;color:#1c3b35;background:transparent;line-height:1.5;min-height:42px;max-height:150px;padding:9px 0;font-size:16px}textarea::placeholder{color:#8b9d96}.send{border:0;border-radius:11px;color:#fff;background:#176d52;height:42px;min-width:44px;display:grid;place-items:center}.send:hover{background:#0e5941}.send:disabled{background:#aec6b9;cursor:not-allowed}.composer-bottom{display:flex;justify-content:space-between;gap:10px;color:#758b81;font-size:12px;margin-top:6px}.notice{max-width:820px;margin:10px auto 0;color:#72877f;font-size:12px;line-height:1.45;text-align:center}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:760px){.app{display:block}.sidebar{display:none}.topbar{height:70px;padding:0 18px}.conversation{padding:20px 18px}.composer-wrap{padding:10px 14px 15px}.welcome{padding-top:15px}.top-subtitle{font-size:12px}.new-chat{padding:9px;font-size:13px}.bubble{font-size:15px}.notice{text-align:left}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" aria-label="Sobre o assistente">
+  <div><div class="brand"><span class="brand-icon" aria-hidden="true">✳</span><div><strong>Assistente Telco</strong><small>Ambiente de demonstração</small></div></div><div class="sidebar-copy"><span class="eyebrow">Conversa + contexto</span><h1>Uma conversa, mais possibilidades.</h1><p>Explore como um agente pode consultar conhecimento e ferramentas para responder às suas perguntas.</p></div></div>
+  <div class="sidebar-footer"><span class="eyebrow">Cenário sintético</span><p>Preços, ofertas e linhas apresentadas pertencem à demonstração e não representam condições comerciais reais.</p></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="top-title">Assistente Telco <span class="top-subtitle">Demonstração de atendimento</span></div><button class="new-chat" id="new-chat" type="button" aria-label="Iniciar nova conversa"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova conversa</button></header>
+  <section class="conversation" id="conversation" aria-label="Conversa"><div class="inner">
+    <div class="welcome" id="welcome"><div class="welcome-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3v-3A2.5 2.5 0 0 1 4 14.5z"/><path d="M8 8h8M8 12h5"/></svg></div><h2>Olá! Como posso ajudar?</h2><p>Faça uma pergunta sobre o cenário de atendimento. Esta é uma demonstração com informações e operações simuladas.</p><div class="suggestions"><button class="suggestion" type="button">Quais opções de recarga existem na demonstração?</button><button class="suggestion" type="button">Como funciona a recarga simulada?</button></div></div>
+    <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+  </div></section>
+  <div class="composer-wrap"><form class="composer" id="chat-form"><div class="compose-row"><label class="sr-only" for="message">Sua mensagem</label><textarea id="message" placeholder="Escreva sua mensagem..." rows="1" maxlength="400" required></textarea><button class="send" id="send" type="submit" aria-label="Enviar mensagem"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div><div class="composer-bottom"><span>Enter para enviar · Shift + Enter para nova linha</span><span id="counter">0 / 400</span></div></form><p class="notice">Não informe CPF, dados de cartão, senhas ou códigos de autenticação. As respostas podem conter erros.</p></div>
+</main>
+</div>
+<script>
+(() => {
+  'use strict';
+  const ENDPOINT = '/agente-telco';
+  const storageKey = 'telco-chat-v1';
+  const form = document.getElementById('chat-form'), input = document.getElementById('message'), send = document.getElementById('send'), reset = document.getElementById('new-chat');
+  const messages = document.getElementById('messages'), scroller = document.getElementById('conversation'), welcome = document.getElementById('welcome'), counter = document.getElementById('counter');
+  let busy = false, history = [], sessionId = '';
+  function newId() { const bytes = new Uint8Array(24); crypto.getRandomValues(bytes); return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(''); }
+  function save() { try { sessionStorage.setItem(storageKey, JSON.stringify({ sessionId, history })); } catch (_) {} }
+  function addInline(parent, text) { let pos = 0; const re = /\*\*(.+?)\*\*/g; let m; while ((m = re.exec(text))) { parent.append(document.createTextNode(text.slice(pos, m.index))); const strong = document.createElement('strong'); strong.textContent = m[1]; parent.append(strong); pos = m.index + m[0].length; } parent.append(document.createTextNode(text.slice(pos))); }
+  function renderAssistant(bubble, text) {
+    const lines = text.split(/\r?\n/); let i = 0;
+    while (i < lines.length) {
+      const line = lines[i].trim(); if (!line) { i++; continue; }
+      if (line.startsWith('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        const rows = []; while (i < lines.length && lines[i].trim().startsWith('|')) rows.push(lines[i++]);
+        const wrap = document.createElement('div'); wrap.className = 'table-wrap'; const table = document.createElement('table');
+        rows.forEach((row, index) => { if (index === 1) return; const tr = document.createElement('tr'); row.trim().replace(/^\||\|$/g, '').split('|').forEach(cell => { const el = document.createElement(index === 0 ? 'th' : 'td'); addInline(el, cell.trim()); tr.append(el); }); table.append(tr); }); wrap.append(table); bubble.append(wrap); continue;
+      }
+      if (/^[-*]\s+/.test(line)) { const ul = document.createElement('ul'); while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { const li = document.createElement('li'); addInline(li, lines[i++].trim().replace(/^[-*]\s+/, '')); ul.append(li); } bubble.append(ul); continue; }
+      const p = document.createElement('p'); addInline(p, line.replace(/^#{1,6}\s+/, '')); bubble.append(p); i++;
+    }
+  }
+  function show(role, text, persist = true, error = false) {
+    const row = document.createElement('div'); row.className = 'message ' + role + (error ? ' error' : '');
+    const avatar = document.createElement('div'); avatar.className = 'avatar'; avatar.setAttribute('aria-hidden','true'); avatar.textContent = role === 'user' ? 'V' : '✳';
+    const body = document.createElement('div'); body.className = 'message-body'; const label = document.createElement('div'); label.className = 'message-label'; label.textContent = role === 'user' ? 'Você' : 'Assistente';
+    const bubble = document.createElement('div'); bubble.className = 'bubble'; if (role === 'user') bubble.textContent = text; else renderAssistant(bubble, text);
+    body.append(label,bubble); row.append(avatar,body); messages.append(row); welcome.hidden = true; scroller.scrollTop = scroller.scrollHeight;
+    if (persist) { history.push({ role, text, error }); save(); } return row;
+  }
+  function setBusy(value) { busy = value; send.disabled = value; reset.disabled = value; input.disabled = value; document.querySelectorAll('.suggestion').forEach(b => b.disabled = value); }
+  function resize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight,150) + 'px'; counter.textContent = input.value.length + ' / 400'; }
+  async function submit(text) {
+    text = text.trim(); if (!text || busy) return; show('user', text); input.value = ''; resize(); setBusy(true);
+    const wait = show('assistant', 'Consultando', false); wait.classList.add('loading'); wait.querySelector('.bubble p').classList.add('loading-dots');
+    try {
+      const response = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Session-Id': sessionId }, body: text });
+      const raw = await response.text(); wait.remove();
+      if (!response.ok) {
+        let code = ''; try { code = JSON.parse(raw).error || ''; } catch (_) {}
+        const error = response.status === 403 || code === 'guardrail_blocked' ? 'Não foi possível processar esta mensagem com as regras de segurança. Revise o conteúdo e tente novamente.' : response.status === 503 || code === 'guardrail_unavailable' ? 'A verificação de segurança está indisponível no momento. Tente novamente em instantes.' : 'Não foi possível concluir a solicitação (HTTP ' + response.status + '). Tente novamente.';
+        show('assistant', error, true, true); return;
+      }
+      show('assistant', raw || 'O assistente não retornou uma resposta.');
+    } catch (_) { wait.remove(); show('assistant', 'Não foi possível conectar ao assistente. Verifique a conexão e tente novamente.', true, true); }
+    finally { setBusy(false); input.focus(); }
+  }
+  try { const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null'); if (stored && /^[a-f0-9]{48}$/.test(stored.sessionId) && Array.isArray(stored.history)) { sessionId = stored.sessionId; history = stored.history.filter(m => m && ['user','assistant'].includes(m.role) && typeof m.text === 'string'); for (const m of history) show(m.role, m.text, false, Boolean(m.error)); } } catch (_) {}
+  if (!sessionId) { sessionId = newId(); save(); }
+  form.addEventListener('submit', e => { e.preventDefault(); submit(input.value); });
+  input.addEventListener('input', resize); input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  reset.addEventListener('click', () => { if (busy) return; sessionId = newId(); history = []; messages.replaceChildren(); welcome.hidden = false; input.value = ''; resize(); save(); input.focus(); });
+  document.querySelectorAll('.suggestion').forEach(button => button.addEventListener('click', () => submit(button.textContent)));
+  resize();
+})();
+</script>
+</body>
+</html>

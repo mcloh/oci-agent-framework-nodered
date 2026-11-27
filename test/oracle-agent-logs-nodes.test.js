@@ -30,3 +30,16 @@ test('erro ao consultar não expõe mensagem do driver ou a entrada', async () =
   let error; await reader.handler({ payload: 'privado' }, () => assert.fail('não deve enviar'), e => { error = e; });
   assert.ok(error); assert.doesNotMatch(error.message, /confidencial|privado/);
 });
+
+test('acesso exige token, valida filtros e não expõe credenciais', () => {
+  const types = {};
+  const RED = { nodes: { registerType: (n, c) => { types[n] = c; }, createNode: (node, config) => { node.credentials = config.credentials; node.on = (_, handler) => { node.handler = handler; }; } } };
+  register(RED);
+  const token = 'a'.repeat(48), access = new types['agent-logs-access']({ credentials: { token } });
+  const run = (auth, query = {}) => { let result; access.handler({ req: { headers: { authorization: auth }, query } }, m => { result = m; }, () => {}); return result; };
+  let result = run('Bearer incorreto'); assert.equal(result[1].statusCode, 401); assert.doesNotMatch(JSON.stringify(result[1].payload), /incorreto|aaaa/);
+  result = run('Bearer ' + token, { agentId: 'agente', limit: '10' }); assert.equal(result[0].logQuery.agentId, 'agente'); assert.equal(result[0].logQuery.limit, 10); assert.equal(result[0].headers['Cache-Control'], 'no-store');
+  result = run('Bearer ' + token, { '$where': 'x' }); assert.equal(result[1].statusCode, 400);
+  let posted; access.handler({ req: { method: 'POST', headers: { authorization: 'Bearer ' + token } }, payload: { sessionId: 'session', limit: 2 } }, m => { posted = m; }, () => {}); assert.deepEqual(posted[0].logQuery, { sessionId: 'session', limit: 2 });
+  const unconfigured = new types['agent-logs-access']({ credentials: {} }); let denied; unconfigured.handler({ req: { headers: {}, query: {} } }, m => { denied = m; }, () => {}); assert.equal(denied[1].statusCode, 401);
+});

@@ -1,6 +1,7 @@
 <script type="text/javascript">
 RED.nodes.registerType('oracle-db-config',{category:'config',defaults:{name:{value:''},user:{value:'',required:true},connectString:{value:'',required:true},walletDir:{value:'',required:true}},credentials:{password:{type:'password'},walletPassword:{type:'password'}},label:function(){return this.name||this.user||'Oracle Database';}});
 RED.nodes.registerType('oracle-agent-logs',{category:'AI',color:'#e7c9a9',defaults:{name:{value:''},connection:{value:'',type:'oracle-db-config',required:true},operation:{value:'save',required:true}},inputs:1,outputs:1,icon:'font-awesome/fa-database',label:function(){return this.name||(this.operation==='query'?'Oracle logs: consulta':'Oracle logs: gravação');}});
+RED.nodes.registerType('agent-logs-access',{category:'AI',color:'#e7c9a9',defaults:{name:{value:''}},credentials:{token:{type:'password'}},inputs:1,outputs:2,outputLabels:['autorizado','erro HTTP'],icon:'font-awesome/fa-lock',label:function(){return this.name||'Agent logs access';}});
 </script>
 <script type="text/html" data-template-name="oracle-db-config">
  <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
@@ -18,3 +19,9 @@ RED.nodes.registerType('oracle-agent-logs',{category:'AI',color:'#e7c9a9',defaul
  <div class="form-tips">Consulta: use msg.logQuery com from, to, agentId, sessionId, status, traceId, client, project e limit. O resultado fica em msg.agentLogStore.</div>
 </script>
 <script type="text/html" data-help-name="oracle-agent-logs"><p>Grava os eventos de <code>msg.agentLog</code> como um documento JSON por execução, ou consulta a função Oracle <code>GET_AGENT_LOGS</code>. Não altera <code>msg.payload</code>.</p><p>Para consulta, informe filtros opcionais em <code>msg.logQuery</code>. Resultados em <code>msg.agentLogStore.documents</code>. A sessão é armazenada como hash; o filtro recebe o identificador original.</p></script>
+<script type="text/html" data-template-name="agent-logs-access">
+ <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+ <div class="form-row"><label for="node-input-token">Token Bearer</label><input id="node-input-token" type="password"></div>
+ <div class="form-tips">Use um token aleatório de pelo menos 32 caracteres. Saída 1: consulta autorizada; saída 2: resposta HTTP 400/401.</div>
+</script>
+<script type="text/html" data-help-name="agent-logs-access"><p>Autentica uma consulta HTTP com Bearer token e valida os filtros, colocando-os em <code>msg.logQuery</code>. Conecte a primeira saída ao Oracle agent logs e a segunda ao HTTP response. Use HTTPS e trate falhas do banco separadamente.</p></script>

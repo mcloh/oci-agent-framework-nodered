@@ -32,3 +32,15 @@ Filtros opcionais: `from`, `to` (datas ISO 8601), `agentId`, `sessionId`, `statu
 No fluxo de atendimento, conecte o node de gravação em uma ramificação paralela após o Agent ou subfluxo e trate falhas com Catch. Assim, a resposta não precisa aguardar a gravação; nesse arranjo, uma falha de persistência não impede a resposta e precisa ser monitorada. A gravação captura os eventos presentes no momento em que a mensagem chega ao node.
 
 A função também pode ser consumida diretamente via SQL com binds, por exemplo `SELECT GET_AGENT_LOGS(p_agent_id => :agent_id, p_session_id => :session_id, p_limit => 20) FROM dual`. Datas passadas diretamente à função devem usar UTC com milissegundos, por exemplo `2026-01-01T00:00:00.000Z`.
+
+## Painel de observabilidade
+
+O arquivo [observabilidade.html](../web/observabilidade.html) é uma página única, sem dependências externas, com resumo da amostra consultada, filtros por período, agente, sessão, interação, status, cliente e projeto e inspeção cronológica dos eventos e metadados. A hierarquia entre execuções é indicada pelo recuo na linha do tempo. Os contadores e a latência são calculados apenas sobre os documentos retornados, limitados aos mais recentes (até 200); não representam agregações de todo o banco. O painel não exibe conversas ou argumentos de ferramentas, pois esses dados não fazem parte do registro persistido.
+
+Para implantar no Node-RED, copie o HTML ao diretório `/data` e monte estes fluxos:
+
+1. `HTTP in (GET /observabilidade) → file in (/data/observabilidade.html, UTF-8) → HTTP response` com `Content-Type: text/html; charset=utf-8`.
+2. `HTTP in (POST /api/agent-logs) → Agent logs access → Oracle agent logs (Consultar) → function → HTTP response`. Configure no node de acesso um token aleatório com pelo menos 32 caracteres, armazenado como credencial do Node-RED. A function deve definir `msg.payload = { documents: msg.agentLogStore.documents }; return msg;`.
+3. Conecte a segunda saída do **Agent logs access** diretamente ao HTTP response. Ela devolve HTTP 401 se o token for inválido e 400 se os filtros forem inválidos. Conecte um Catch restrito ao node Oracle a uma function que retorne HTTP 503 com erro genérico e, em seguida, ao HTTP response. Configure `Cache-Control: no-store` na resposta.
+
+A API recebe os mesmos filtros documentados acima no corpo JSON de um POST, com `Authorization: Bearer <token>`. O HTML solicita o token e o mantém somente no `sessionStorage` da aba; os filtros de sessão trafegam no corpo da requisição, não na URL. Use HTTPS. Este token é compartilhado e concede acesso aos logs disponíveis ao schema; não oferece autenticação individual nem isolamento por cliente/projeto. Para uso multiusuário, acrescente autenticação e autorização por usuário e escopo antes da API. Não exponha o token em fluxos exportados ou documentação.

@@ -60,3 +60,5 @@ Os testes usam dublês e servidores MCP e A2A locais; não precisam de credencia
 ## Licença
 
 Nenhuma licença de código aberto foi definida para este repositório. Todos os direitos permanecem reservados até indicação de uma licença pelo titular.
+
+O [painel de observabilidade](docs/oracle-agent-logs.md#painel-de-observabilidade) oferece uma página única para consultar e inspecionar traces armazenados no Oracle.
