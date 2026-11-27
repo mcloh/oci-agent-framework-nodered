@@ -9,3 +9,13 @@ Após identificar TIM Pré, o supervisor registra a linha e a intenção e solic
 O estado restringe quais ferramentas podem executar e compara argumentos com o estado, mas não autentica o usuário, não valida a titularidade da linha e não substitui o PSP, regras de pagamento, idempotência do serviço de destino ou verificação independente. O estado é atualizado por ferramenta e chamadas de modelo; erros ou respostas ambíguas devem ser tratados sem presumir sucesso. Nunca use este exemplo para processar pagamentos reais sem controles próprios e validação ponta a ponta.
 
 Para usar em outro fluxo, substitua os IDs `local_...` pelos IDs dos especialistas do fluxo, configure memória persistente e cole `machine.json` no campo **Estados (JSON)** do Agent supervisor. Ajuste os prompts conforme os complementos. O estado só é compartilhado com especialistas locais, não com agentes A2A remotos.
+
+## Montagem no Node-RED
+
+A aba **Telco Agent** expõe o mesmo subfluxo por A2A e por HTTP. As entradas e saídas usam os nodes de protocolo correspondentes, com debug para acompanhar as mensagens.
+
+![Fluxo Telco no Node-RED com entradas A2A e HTTP ligadas ao subfluxo do agente](../../docs/nodered-example-1.png)
+
+No subfluxo, o **Agente Telco** coordena os especialistas, o RAG e os servidores MCP selecionados. As linhas coloridas representam essas referências de configuração; a saída do agente segue para o fluxo e para a gravação de logs no Oracle.
+
+![Subfluxo do Agente Telco com especialistas, RAG, servidores MCP e gravação de logs](../../docs/nodered-example-2.png)
