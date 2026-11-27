@@ -16,7 +16,12 @@ flowchart LR
     R --> REST[API REST RAG]
     REST --> DB[(Oracle AI Database)]
     DB --> ONNX[Modelo ONNX de embeddings]
-    A --> MCP[MCP servers permitidos]
+    A --> MCP[Remote MCP servers]
+    A --> LMCP[Local MCP server]
+    LMCP --> MT[MCP tools]
+    MT --> FLOW[Function / HTTP request / Subflow]
+    FLOW --> MR[MCP tool response]
+    EXT[Cliente MCP externo] -. HTTPS opcional .-> LMCP
     A --> LOCAL[Agents locais]
     A --> REMOTE[Remote agents]
     REMOTE --> A2A[Serviços A2A externos]

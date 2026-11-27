@@ -1,5 +1,12 @@
 <script type="text/javascript">
-RED.nodes.registerType('mcp-server',{category:'AI',color:'#c5c6e8',defaults:{name:{value:''},endpoint:{value:'',required:true},allowedTools:{value:'',required:true}},credentials:{token:{type:'password'}},inputs:1,outputs:1,icon:'font-awesome/fa-plug',label:function(){return this.name||'MCP server';}});
+RED.nodes.registerType('mcp-server',{category:'AI',paletteLabel:'Remote MCP server',color:'#c5c6e8',defaults:{name:{value:''},endpoint:{value:'',required:true},allowedTools:{value:'',required:true}},credentials:{token:{type:'password'}},inputs:1,outputs:1,icon:'font-awesome/fa-plug',label:function(){return this.name||'Remote MCP server';}});
+RED.nodes.registerType('local-mcp-server',{category:'AI',paletteLabel:'Local MCP server',color:'#c5c6e8',defaults:{name:{value:''},tools:{value:'[]',required:true,validate:function(v){try{return Array.isArray(JSON.parse(v))&&JSON.parse(v).length>0;}catch(e){return false;}}},expose:{value:false},path:{value:'/mcp/agent'}},credentials:{token:{type:'password'}},inputs:0,outputs:0,icon:'font-awesome/fa-server',label:function(){return this.name||'Local MCP server';},oneditprepare:function(){
+ const node=this,list=$('#local-mcp-tools');let selected=[];try{selected=JSON.parse(node.tools||'[]');if(!Array.isArray(selected))selected=[];}catch(e){}
+ RED.nodes.eachNode(function(n){if(n.type==='mcp-tool')list.append($('<option>').val(n.id).text((n.name||n.toolName||'MCP tool')+' ('+n.id+')'));});list.val(selected);
+ function update(){$('#local-mcp-endpoint, #local-mcp-token').toggle($('#node-input-expose').prop('checked'));}$('#node-input-expose').on('change',update);update();
+},oneditsave:function(){$('#node-input-tools').val(JSON.stringify($('#local-mcp-tools').val()||[]));}});
+RED.nodes.registerType('mcp-tool',{category:'AI',color:'#d6c8e8',defaults:{name:{value:''},toolName:{value:'',required:true,validate:function(v){return /^[A-Za-z0-9_-]{1,64}$/.test(v);}},description:{value:'',required:true},schema:{value:'{"type":"object","properties":{}}',required:true,validate:function(v){try{return JSON.parse(v).type==='object';}catch(e){return false;}}},timeoutMs:{value:30000,required:true,validate:RED.validators.number()}},inputs:0,outputs:1,icon:'font-awesome/fa-wrench',label:function(){return this.name||this.toolName||'MCP tool';}});
+RED.nodes.registerType('mcp-tool-response',{category:'AI',color:'#d6c8e8',defaults:{name:{value:''}},inputs:1,outputs:0,icon:'font-awesome/fa-reply',align:'right',label:function(){return this.name||'MCP tool response';}});
 </script>
 <script type="text/html" data-template-name="mcp-server">
  <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
@@ -9,3 +16,24 @@ RED.nodes.registerType('mcp-server',{category:'AI',color:'#c5c6e8',defaults:{nam
  <div class="form-row"><label for="node-input-allowedTools">Ferramentas</label><textarea id="node-input-allowedTools" rows="5" style="width:70%" placeholder="Nomes permitidos, um por linha"></textarea></div>
 </script>
 <script type="text/html" data-help-name="mcp-server"><p>Configura um servidor MCP Streamable HTTP via HTTPS, com token Bearer opcional e lista obrigatória de ferramentas permitidas. Este node é selecionado no Agent.</p></script>
+
+<script type="text/html" data-template-name="local-mcp-server">
+ <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+ <div class="form-row"><label for="local-mcp-tools">Ferramentas</label><select id="local-mcp-tools" multiple size="6" style="width:70%"></select><input id="node-input-tools" type="hidden"></div>
+ <div class="form-row"><label for="node-input-expose">Endpoint externo</label><input id="node-input-expose" type="checkbox" style="width:auto"></div>
+ <div class="form-row" id="local-mcp-endpoint"><label for="node-input-path">Caminho</label><input id="node-input-path" type="text" placeholder="/mcp/nome"></div>
+ <div class="form-row" id="local-mcp-token"><label for="node-input-token">Token Bearer</label><input id="node-input-token" type="password" placeholder="Mínimo de 32 caracteres"></div>
+ <div class="form-tips">Selecione MCP tools; para várias, use Ctrl/Cmd. A exposição HTTP é opcional e exige HTTPS no proxy e token.</div>
+</script>
+<script type="text/html" data-template-name="mcp-tool">
+ <div class="form-row"><label for="node-input-name">Nome no editor</label><input id="node-input-name" type="text"></div>
+ <div class="form-row"><label for="node-input-toolName">Nome da tool</label><input id="node-input-toolName" type="text"></div>
+ <div class="form-row"><label for="node-input-description">Descrição</label><textarea id="node-input-description" rows="3" style="width:70%"></textarea></div>
+ <div class="form-row"><label for="node-input-schema">JSON Schema</label><textarea id="node-input-schema" rows="6" style="width:70%"></textarea></div>
+ <div class="form-row"><label for="node-input-timeoutMs">Timeout (ms)</label><input id="node-input-timeoutMs" type="number" min="1000" max="300000"></div>
+ <div class="form-tips">Conecte a Function, HTTP request ou Subflow e termine em MCP tool response. Argumentos chegam em msg.payload.</div>
+</script>
+<script type="text/html" data-template-name="mcp-tool-response"><div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div></script>
+<script type="text/html" data-help-name="local-mcp-server"><p>Disponibiliza MCP tools ao Agent no mesmo Node-RED e, opcionalmente, a clientes externos por MCP Streamable HTTP com token Bearer.</p></script>
+<script type="text/html" data-help-name="mcp-tool"><p>Define nome, descrição e JSON Schema para uma ferramenta. Conecte sua saída à lógica do fluxo e ao MCP tool response. Recebe argumentos em <code>msg.payload</code>; preserve <code>msg._mcp</code>.</p></script>
+<script type="text/html" data-help-name="mcp-tool-response"><p>Devolve <code>msg.payload</code> à invocação da ferramenta. Conecte um Catch ao retorno para comunicar falhas.</p></script>

@@ -38,11 +38,19 @@ No **RAG search**, informe uma descrição opcional e objetiva do conteúdo e do
 
 O limite de mensagens da memória é por sessão. Não há TTL nem limite de sessões; planeje retenção e proteção do context store. Os logs de debug do Node-RED podem conter mensagens e dados recuperados, dependendo do fluxo. Configure controles de acesso, retenção, monitoramento e recursos externos conforme a implantação.
 
+## Servidor MCP local e ferramentas
+
+O **Remote MCP server** conecta um servidor externo. O **Local MCP server** seleciona nodes **MCP tool** do próprio Node-RED e pode ser selecionado diretamente no Agent, sem conexão HTTP interna. Cada MCP tool define nome, descrição, JSON Schema de entrada e timeout; os argumentos são validados antes da execução.
+
+Monte a ferramenta por fios: **MCP tool → Function, HTTP request ou Subflow → MCP tool response**. O objeto de argumentos chega em `msg.payload`; devolva o resultado em `msg.payload` e preserve `msg._mcp`. Conecte um **Catch → MCP tool response** para comunicar erros. O timeout e o cancelamento encerram a espera; nodes externos já em execução podem não ser interrompidos automaticamente.
+
+O servidor local pode expor opcionalmente um endpoint MCP Streamable HTTP em `/mcp/nome`, protegido por token Bearer de pelo menos 32 caracteres. Configure HTTPS no proxy e forneça acesso somente a clientes autorizados. Os guardrails do Agent são aplicados quando o Agent usa a ferramenta; chamadas externas ao servidor MCP não passam automaticamente pelos guardrails do Agent. Implemente autorização, confirmação e proteção de dados no fluxo da ferramenta e nos serviços de destino.
+
 ## Log do fluxo agêntico
 
 Cada execução acrescenta eventos estruturados em `msg.agentLog`. O array inclui horário, `runId`, identificação do Agent, evento, status e, quando aplicável, duração, quantidade de documentos, nome de ferramenta ou modelo e contagem de tokens. As execuções delegadas incluem `parentRunId`, permitindo relacionar os especialistas ao supervisor. O log acompanha a mensagem também em caso de erro tratado pelo Catch.
 
-O registro cobre as etapas observáveis do framework, como sessão, guardrails, RAG, conexão MCP, decisões de ferramenta, modelo, memória, delegação e entrada/saída A2A. Ele não registra automaticamente nodes arbitrários do fluxo nem o raciocínio interno do modelo. Para minimizar exposição, não inclui texto da conversa, prompts, dados recuperados, argumentos, resultados de ferramentas, tokens ou detalhes brutos de erros. Ele não é persistido automaticamente: conecte um Debug ou uma saída de observabilidade conforme a necessidade e a política de retenção.
+O registro cobre as etapas observáveis do framework, como sessão, guardrails, RAG, conexão MCP, decisões de ferramenta, modelo, memória, delegação e entrada/saída A2A. Ao chamar uma MCP tool local, o log acompanha sua mensagem e retorna ao log do Agent. Ele não registra automaticamente nodes arbitrários do fluxo nem o raciocínio interno do modelo. Para minimizar exposição, não inclui texto da conversa, prompts, dados recuperados, argumentos, resultados de ferramentas, tokens ou detalhes brutos de erros. Ele não é persistido automaticamente: conecte um Debug ou uma saída de observabilidade conforme a necessidade e a política de retenção.
 
 ## Delegação A2A
 
@@ -62,4 +70,4 @@ O `contextId` A2A é convertido em um identificador interno de sessão por endpo
 
 ## Referências visuais no editor
 
-O editor mostra linhas sólidas com pontos de ancoragem nas bordas entre cada Agent e os nodes referenciados na mesma aba: roxo para agentes A2A, azul para servidores MCP e verde para RAG search. As linhas acompanham o movimento dos nodes e representam apenas a configuração: não são fios de mensagens. Referências em outras abas permanecem funcionais, mas não são desenhadas.
+O editor mostra linhas sólidas com pontos de ancoragem nas bordas entre cada Agent e os nodes referenciados na mesma aba: roxo para agentes A2A, azul para servidores MCP e suas ferramentas locais e verde para RAG search. As linhas acompanham o movimento dos nodes e representam apenas a configuração: não são fios de mensagens. Referências em outras abas permanecem funcionais, mas não são desenhadas.

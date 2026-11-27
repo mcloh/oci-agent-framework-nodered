@@ -8,7 +8,7 @@ RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:
  const node=this;function selected(value){try{const ids=JSON.parse(value||'[]');return Array.isArray(ids)?ids:[];}catch(e){return [];}}
  const rag=$('#node-input-rag'),servers=$('#agent-servers'),agents=$('#agent-a2a-agents');rag.append($('<option>').val('').text('Sem RAG'));
  const chosen=new Set(selected(node.a2aAgents));
- RED.nodes.eachNode(function(n){const label=(n.name||n.type)+' ('+n.id+')';if(n.type==='agent-rag-search')rag.append($('<option>').val(n.id).text(label));if(n.type==='mcp-server')servers.append($('<option>').val(n.id).text(label));if((n.type==='ai-agent'&&n.id!==node.id)||n.type==='remote-agent')agents.append($('<option>').val(n.id).text((n.name||n.type)+' — '+(n.type==='ai-agent'?'local':'remoto')+' ('+n.id+')'));});
+ RED.nodes.eachNode(function(n){const label=(n.name||n.type)+' ('+n.id+')';if(n.type==='agent-rag-search')rag.append($('<option>').val(n.id).text(label));if(n.type==='mcp-server'||n.type==='local-mcp-server')servers.append($('<option>').val(n.id).text((n.name||n.type)+' — '+(n.type==='local-mcp-server'?'local':'remoto')+' ('+n.id+')'));if((n.type==='ai-agent'&&n.id!==node.id)||n.type==='remote-agent')agents.append($('<option>').val(n.id).text((n.name||n.type)+' — '+(n.type==='ai-agent'?'local':'remoto')+' ('+n.id+')'));});
  rag.val(node.rag||'');servers.val(selected(node.servers));agents.val([...chosen]);
  function update(){const mode=$('#node-input-sessionMode').val();$('#agent-session-header').toggle(mode==='http-header');$('#agent-session-property').toggle(mode==='msg-property');}$('#node-input-sessionMode').on('change',update);update();
 },oneditsave:function(){$('#node-input-servers').val(JSON.stringify($('#agent-servers').val()||[]));$('#node-input-a2aAgents').val(JSON.stringify($('#agent-a2a-agents').val()||[]));}});
@@ -45,10 +45,13 @@ RED.nodes.registerType('ai-agent',{category:'AI',color:'#b5d8d3',defaults:{name:
   while(anchors.firstChild)anchors.removeChild(anchors.firstChild);
   const workspace=RED.workspaces.active();
   RED.nodes.eachNode(function(source){
-   if(source.type!=='ai-agent'||source.z!==workspace)return;
-   const references=ids(source.a2aAgents).map(function(id){return [id,'#7952b3'];})
+   if(source.z!==workspace)return;
+   let references;
+   if(source.type==='ai-agent') references=ids(source.a2aAgents).map(function(id){return [id,'#7952b3'];})
     .concat(ids(source.servers).map(function(id){return [id,'#2676ad'];}))
     .concat(source.rag?[[source.rag,'#248767']]:[]);
+   else if(source.type==='local-mcp-server') references=ids(source.tools).map(function(id){return [id,'#2676ad'];});
+   else return;
    references.forEach(function(ref){
     const target=RED.nodes.node(ref[0]);if(!target||target.z!==workspace||!Number.isFinite(source.x)||!Number.isFinite(target.x))return;
     const start=edge(source,target),end=edge(target,source);

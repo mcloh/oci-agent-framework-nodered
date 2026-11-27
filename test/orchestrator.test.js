@@ -74,3 +74,12 @@ test('referências MCP e A2A resolvem a instância correta em subfluxos', async 
     assert.deepEqual(seen, ['instance1-mcp', 'instance2-mcp']);
   } finally { require.cache[clientPath].exports.connectMcp = original; }
 });
+
+test('Agent utiliza servidor MCP local sem conexão de rede', async () => {
+  const { orchestrate } = require('../lib/orchestrator'); let invoked = false;
+  const local = { id: 'server', type: 'local-mcp-server', getTools: () => [{ name: 'soma', invoke: async args => { invoked = true; return args.a + args.b; } }] };
+  const RED = { nodes: { getNode: id => id === 'server' ? local : undefined } };
+  const agent = { id: 'agent', runAgent: async (msg, tools) => { assert.equal(await tools[0].invoke({ a: 2, b: 3 }), 5); } };
+  await orchestrate({ RED, node: agent, agent, config: { servers: '["server"]' }, msg: { payload: 'pedido' } });
+  assert.equal(invoked, true);
+});
