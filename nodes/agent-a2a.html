@@ -1,6 +1,9 @@
 <script type="text/javascript">
 RED.nodes.registerType('remote-agent',{category:'AI',color:'#c8d8f0',defaults:{name:{value:''},endpoint:{value:'',required:true},toolName:{value:'',required:true,validate:function(v){return /^[A-Za-z0-9_-]{1,64}$/.test(v);}},description:{value:'',required:true},timeoutMs:{value:30000,required:true,validate:RED.validators.number()}},credentials:{token:{type:'password'}},inputs:1,outputs:1,icon:'font-awesome/fa-globe',label:function(){return this.name||'Remote agent';}});
 
+RED.nodes.registerType('a2a-in',{category:'AI',color:'#c8d8f0',defaults:{name:{value:'',required:true},description:{value:'',required:true},path:{value:'/a2a/agent',required:true,validate:function(v){return /^\/a2a\/[A-Za-z0-9_-]+$/.test(v);}},publicUrl:{value:'',required:true},timeoutMs:{value:120000,required:true,validate:RED.validators.number()},pushUrls:{value:''},wellKnown:{value:false}},credentials:{token:{type:'password'}},inputs:0,outputs:1,icon:'font-awesome/fa-sign-in',label:function(){return this.name||'A2A in';}});
+RED.nodes.registerType('a2a-out',{category:'AI',color:'#c8d8f0',defaults:{name:{value:''}},inputs:1,outputs:0,icon:'font-awesome/fa-sign-out',align:'right',label:function(){return this.name||'A2A out';}});
+
 </script>
 <script type="text/html" data-template-name="remote-agent">
  <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
@@ -11,3 +14,18 @@ RED.nodes.registerType('remote-agent',{category:'AI',color:'#c8d8f0',defaults:{n
  <div class="form-row"><label for="node-input-timeoutMs">Timeout (ms)</label><input id="node-input-timeoutMs" type="number" min="1000" max="120000"></div>
 </script>
 <script type="text/html" data-help-name="remote-agent"><p>Representa um agente A2A remoto por endpoint HTTPS JSON-RPC 2.0, nome de ferramenta, descrição e token Bearer opcional. Configure e selecione este node diretamente no Agent.</p><p>Suporta message/send e acompanhamento limitado por tasks/get. Resultados textuais concluídos são enviados ao agente coordenador.</p></script>
+
+<script type="text/html" data-template-name="a2a-in">
+ <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+ <div class="form-row"><label for="node-input-description">Descrição</label><textarea id="node-input-description" rows="3" style="width:70%"></textarea></div>
+ <div class="form-row"><label for="node-input-path">Caminho</label><input id="node-input-path" type="text" placeholder="/a2a/nome"></div>
+ <div class="form-row"><label for="node-input-publicUrl">URL pública</label><input id="node-input-publicUrl" type="text" placeholder="https://exemplo.com/a2a/nome"></div>
+ <div class="form-row"><label for="node-input-token">Token Bearer</label><input id="node-input-token" type="password" placeholder="Mínimo de 32 caracteres"></div>
+ <div class="form-row"><label for="node-input-timeoutMs">Timeout (ms)</label><input id="node-input-timeoutMs" type="number" min="1000" max="600000"></div>
+ <div class="form-row"><label for="node-input-wellKnown">Agent Card raiz</label><input id="node-input-wellKnown" type="checkbox" style="width:auto"> <span>Expor também em /.well-known/agent-card.json (um agente por domínio)</span></div>
+ <div class="form-row"><label for="node-input-pushUrls">Webhooks permitidos</label><textarea id="node-input-pushUrls" rows="3" style="width:70%" placeholder="Opcional: URLs HTTPS exatas, uma por linha"></textarea></div>
+ <div class="form-tips">Conecte A2A in → Agent → A2A out. Conecte um Catch ao A2A out para comunicar falhas. Agent Card em &lt;caminho&gt;/.well-known/agent-card.json.</div>
+</script>
+<script type="text/html" data-template-name="a2a-out"><div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div></script>
+<script type="text/html" data-help-name="a2a-in"><p>Expõe JSON-RPC A2A 0.3 e 1.0, Agent Card, streaming, tarefas e HTTP+JSON. Recebe entrada em <code>msg.payload</code>; os metadados estão em <code>msg.a2a</code>. Use token Bearer e conecte A2A out à saída do fluxo.</p><p>Push notifications exigem URLs HTTPS autorizadas explicitamente. As tarefas ficam na memória do processo e são perdidas ao reiniciar.</p></script>
+<script type="text/html" data-help-name="a2a-out"><p>Retorna <code>msg.payload</code> à tarefa A2A. Conecte também um Catch para indicar falha. Preserve <code>msg._a2a</code> durante o fluxo.</p></script>

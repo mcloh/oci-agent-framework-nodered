@@ -3,6 +3,7 @@
 const { execute, validateInput } = require('../lib/agent');
 const { evaluateGuardrails, GuardrailError, sanitizeGuardrailError } = require('../lib/guardrails');
 const { orchestrate } = require('../lib/orchestrator');
+const { lookup: lookupA2A } = require('../lib/a2a-flow');
 
 module.exports = function (RED) {
   function Prompt(config) { RED.nodes.createNode(this, config); this.template = config.template || ''; }
@@ -93,7 +94,8 @@ module.exports = function (RED) {
     node.on('input', async function (msg, send, done) {
       send = send || node.send.bind(node);
       try {
-        await node.orchestrateAgent(msg);
+        const a2a = lookupA2A(msg);
+        await node.orchestrateAgent(msg, a2a ? { sessionId: a2a.sessionId, signal: a2a.signal } : {});
         send(msg);
         if (done) done();
       } catch (err) { sanitizeGuardrailError(msg, err); if (done) done(err); else node.error(err, msg); }

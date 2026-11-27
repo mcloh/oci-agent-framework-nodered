@@ -46,6 +46,14 @@ O Remote agent usa endpoint HTTPS JSON-RPC A2A 0.3, nome de ferramenta, descriç
 
 O runtime recusa ciclos de delegação local, limita a profundidade local a quatro agentes e compartilha um limite de 20 delegações por execução. Esses limites não detectam ciclos internos de serviços remotos. A chamada remota envia a tarefa ao endpoint configurado; avalie previamente autorização, dados, efeitos externos e custos.
 
+## Exposição A2A
+
+Para publicar um agente, conecte **A2A in → AI agent → A2A out** e um **Catch → A2A out** para informar falhas. Configure nome, descrição, caminho `/a2a/nome`, URL pública HTTPS e token Bearer de pelo menos 32 caracteres. O Agent Card fica em `<URL pública>/.well-known/agent-card.json`; opcionalmente, um node pode expor também `/.well-known/agent-card.json` na raiz do domínio.
+
+O servidor usa o SDK oficial A2A e suporta JSON-RPC 0.3 e 1.0, HTTP+JSON 1.0 em `<URL pública>/rest`, Agent Card, operações de tarefas, cancelamento e SSE para eventos de tarefa. As notificações push são habilitadas ao configurar uma lista de URLs HTTPS exatas permitidas; redirecionamentos são recusados. O fluxo recebe `msg.payload` com texto, `msg.a2a` com mensagem e identificadores e deve preservar `msg._a2a` até o A2A out. A resposta textual em `msg.payload` é entregue como artefato. Para conteúdo não textual, o fluxo recebe as partes serializadas e pode processá-las por nodes apropriados; o AI agent do framework é textual.
+
+O `contextId` A2A é convertido em um identificador interno de sessão por endpoint, permitindo continuidade no Agent com memória configurada. O token é compartilhado pelos clientes do endpoint e não identifica usuários individualmente. As tarefas e sessões em memória são perdidas no reinício; para isolamento, persistência, auditoria e limites de uso em produção, configure serviços e controles externos apropriados. O streaming comunica eventos de tarefa e o artefato final; não transmite tokens incrementais do modelo. O A2A out descarta respostas para tarefas canceladas ou expiradas.
+
 ## Referências visuais no editor
 
 O editor mostra linhas sólidas com pontos de ancoragem nas bordas entre cada Agent e os nodes referenciados na mesma aba: roxo para agentes A2A, azul para servidores MCP e verde para RAG search. As linhas acompanham o movimento dos nodes e representam apenas a configuração: não são fios de mensagens. Referências em outras abas permanecem funcionais, mas não são desenhadas.

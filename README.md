@@ -8,6 +8,7 @@ O repositório também contém scripts para construir uma base RAG em Oracle AI 
 
 - **AI agent:** incorpora o harness, executa buscas RAG, gerencia sessões MCP e delegação A2A, e usa prompt, modelo, guardrails e memória configuráveis.
 - **MCP server:** configura acesso Streamable HTTP via HTTPS, token Bearer opcional e uma lista explícita de ferramentas permitidas.
+- **A2A in/out:** expõe um fluxo como agente A2A por HTTP, com Agent Card, JSON-RPC e autenticação Bearer.
 - **Remote agent:** representa um agente remoto para seleção direta no Agent, usando JSON-RPC A2A sobre HTTPS. Agents locais também podem ser selecionados.
 - **RAG ingest / RAG search:** chamam o serviço REST de ingestão e consulta. Cliente, projeto e demais entradas aceitam valores fixos ou propriedades de `msg`.
 - **Guardrails:** PII e moderação na entrada e saída, prompt injection na entrada, regras de negócio opcionais e seleção de um LLM avaliador. PII e moderação permitem escolher allow, block ou mask separadamente para entrada e saída; prompt injection pode ser ativado ou desativado. O padrão é block.
@@ -18,7 +19,7 @@ O diagrama e os contratos estão em [Arquitetura](docs/architecture.md). As etap
 
 ## Instalação dos nodes
 
-Requisitos: Node.js **20 ou superior**, Node-RED e um endpoint de modelo compatível. Para usar o RAG, é necessário implantar o serviço Oracle descrito na documentação ou fornecer uma API que implemente o mesmo contrato.
+Requisitos: Node.js **20.19 ou superior**, Node-RED e um endpoint de modelo compatível. Para usar o RAG, é necessário implantar o serviço Oracle descrito na documentação ou fornecer uma API que implemente o mesmo contrato.
 
 ```sh
 git clone https://github.com/mcloh/oci-agent-framework-nodered.git
