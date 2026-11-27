@@ -1,5 +1,7 @@
 # OCI Agent Framework for Node-RED
 
+![Canvas ilustrativo do Node-RED com Agent, RAG, MCP e agentes especialistas](docs/agent-framework-cover.png)
+
 Framework low-code para montar agentes de IA no Node-RED. O node **AI agent** incorpora o harness que coordena a recuperação RAG, as ferramentas MCP, a delegação A2A, a sessão e os guardrails. Modelos são acessados por endpoints compatíveis com OpenAI Chat Completions, incluindo endpoints compatíveis da OCI, OpenAI ou gateways como LiteLLM.
 
 O repositório também contém scripts para construir uma base RAG em Oracle AI Database, gerar embeddings no banco e expor ingestão e busca por Oracle REST Data Services (ORDS).
