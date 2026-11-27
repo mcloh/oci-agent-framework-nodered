@@ -1,6 +1,7 @@
 'use strict';
 const { createServer } = require('../lib/a2a-server');
 const a2aFlow = require('../lib/a2a-flow');
+const { record } = require('../lib/agent-log');
 module.exports = function (RED) {
   function RemoteAgent(config) {
     RED.nodes.createNode(this, config);
@@ -42,6 +43,7 @@ module.exports = function (RED) {
     RED.nodes.createNode(this, config);
     const node = this;
     node.on('input', function(msg, send, done) {
+      if (a2aFlow.lookup(msg)) record(msg, node, msg._a2a.id, 'a2a.response', msg.error ? 'error' : 'completed');
       if (!a2aFlow.resolve(msg)) node.warn('Tarefa A2A ausente, encerrada ou expirada');
       if (done) done();
     });

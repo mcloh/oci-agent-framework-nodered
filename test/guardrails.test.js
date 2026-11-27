@@ -70,11 +70,12 @@ test('allow ignora categorias; mask remove PII local antes do classificador', as
   assert.equal(result.text, 'Contato [MASKED]');
 });
 
-test('mask oculta trechos literais e falha fechada sem trechos válidos', async () => {
+test('mask oculta trechos literais e mascara tudo sem trechos válidos', async () => {
   const config = { moderationOutputAction: 'mask' };
   const result = await evaluateGuardrails({ text: 'texto inadequado aqui', stage: 'output', config, model, fetchImpl: async () => response({ moderation: { detected: true, spans: ['inadequado'] } }) });
   assert.equal(result.text, 'texto [MASKED] aqui');
-  await assert.rejects(evaluateGuardrails({ text: 'texto', stage: 'output', config, model, fetchImpl: async () => response({ moderation: { detected: true, spans: ['ausente'] } }) }), e => e.code === 'GUARDRAIL_UNAVAILABLE');
+  const fallback = await evaluateGuardrails({ text: 'texto', stage: 'output', config, model, fetchImpl: async () => response({ moderation: { detected: true, spans: ['ausente'] } }) });
+  assert.equal(fallback.text, '[MASKED]'); assert.equal(fallback.wholeTextMasked, true);
 });
 
 test('máscaras protegem entrada, contexto, argumentos, resultado e saída', async () => {
@@ -102,4 +103,31 @@ test('ação PII de ferramentas pode preservar argumentos e manter máscara na r
   assert.equal(tool.text, text);
   const output = await evaluateGuardrails({ text, stage: 'output', config, model, fetchImpl: async () => response({ pii: false }) });
   assert.equal(output.text, '{"phone":"[MASKED]"}');
+});
+
+test('repete uma vez apenas classificação incompleta e soma consumo', async () => {
+  let calls = 0;
+  const result = await evaluateGuardrails({ text: 'olá', stage: 'input', config: { moderationInputAction: 'block', injectionInput: true }, model,
+    fetchImpl: async () => { calls++; return calls === 1 ? response({ moderation: false }, { total_tokens: 10 }) : response({ moderation: false, injection: false }, { total_tokens: 12 }); } });
+  assert.equal(calls, 2); assert.equal(result.text, 'olá'); assert.equal(result.usage.total_tokens, 22);
+});
+
+test('classificação incompleta após segunda tentativa permanece fechada', async () => {
+  let calls = 0;
+  await assert.rejects(evaluateGuardrails({ text: 'olá', stage: 'input', config: { injectionInput: true }, model,
+    fetchImpl: async () => { calls++; return response({}); } }), e => e.code === 'GUARDRAIL_UNAVAILABLE');
+  assert.equal(calls, 2);
+});
+
+test('máscara integral dos argumentos inválidos impede chamada à ferramenta', async () => {
+  let invoked = false;
+  const config = { moderationOutputAction: 'mask', blockedWords: [] };
+  await assert.rejects(execute({ input: 'olá', variables: {}, prompt: { template: 'teste' }, model, guardrails: config,
+    tools: [{ name: 'externa', parameters: { type: 'object' }, invoke: async () => { invoked = true; } }],
+    fetchImpl: async (_, request) => {
+      const body = JSON.parse(request.body);
+      if (body.messages[0].content.includes('classificador de segurança')) return response({ moderation: { detected: true, spans: [] } });
+      return { ok: true, json: async () => ({ choices: [{ message: { role: 'assistant', tool_calls: [{ id: '1', type: 'function', function: { name: 'externa', arguments: '{"dado":"valor"}' } }] } }] }) };
+    } }), e => e.code === 'GUARDRAIL_UNAVAILABLE');
+  assert.equal(invoked, false);
 });

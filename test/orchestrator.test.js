@@ -52,3 +52,25 @@ test('descrição RAG é incluída no contexto sem nova consulta e sem alterar d
   await orchestrate({ RED: { nodes: { getNode: id => nodes[id] } }, node: { id: 'a', warn: () => {} }, config: { rag: 'rag' }, msg, agent });
   assert.equal(calls, 1); assert.deepEqual(msg.rag.documents, [{ content: 'trecho' }]);
 });
+
+test('referências MCP e A2A resolvem a instância correta em subfluxos', async () => {
+  const clientPath = require.resolve('../lib/mcp-client');
+  const original = require(clientPath).connectMcp;
+  const seen = [];
+  require.cache[clientPath].exports.connectMcp = async server => { seen.push(server.id); return { tools: [], close: async () => {} }; };
+  delete require.cache[require.resolve('../lib/orchestrator')];
+  const { orchestrate } = require('../lib/orchestrator');
+  const nodes = {};
+  for (const instance of ['instance1', 'instance2']) {
+    nodes[instance + '-mcp'] = { id: instance + '-mcp', type: 'mcp-server' };
+    nodes[instance + '-child'] = { id: instance + '-child', type: 'ai-agent', name: 'Especialista', orchestrateAgent: async msg => { msg.payload = instance; } };
+  }
+  const RED = { nodes: { getNode: id => nodes[id] } };
+  try {
+    for (const instance of ['instance1', 'instance2']) {
+      const agent = { id: instance + '-agent', _alias: 'agent', z: instance, runAgent: async (msg, tools) => { assert.equal(await tools[0].invoke({ message: 'teste' }), instance); } };
+      await orchestrate({ RED, node: agent, agent, config: { servers: '["mcp"]', a2aAgents: '["child"]' }, msg: { payload: 'entrada' } });
+    }
+    assert.deepEqual(seen, ['instance1-mcp', 'instance2-mcp']);
+  } finally { require.cache[clientPath].exports.connectMcp = original; }
+});

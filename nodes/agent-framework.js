@@ -48,9 +48,9 @@ module.exports = function (RED) {
       const text = validateInput(msg.payload, guardrails);
       const result = await evaluateGuardrails({ text, stage: 'input', config: guardrails, model, signal });
       msg.payload = result.text;
-      return { done: true, usage: result.usage };
+      return { done: true, usage: result.usage, wholeTextMasked: result.wholeTextMasked === true };
     };
-    node.runAgent = async function (msg, extraTools = [], context = '', precheck = null, parentSignal) {
+    node.runAgent = async function (msg, extraTools = [], context = '', precheck = null, parentSignal, trace = () => {}) {
         const prompt = RED.nodes.getNode(config.prompt);
         const model = RED.nodes.getNode(config.model);
         const guardrails = RED.nodes.getNode(config.guardrails);
@@ -80,11 +80,13 @@ module.exports = function (RED) {
           }
           tools.push(...extraTools);
           if (new Set(tools.map(t => t.name)).size !== tools.length) throw new Error('Nomes de ferramentas duplicados');
+          const history = key ? node.context().get(key) || [] : [];
+          trace('memory', key ? 'loaded' : 'disabled', { messages: history.length });
           result = await execute({ input: msg.payload, variables: { msg }, prompt,
             model: { endpoint: model.endpoint, name: model.modelName, timeoutMs: model.timeoutMs, apiKey: model.credentials?.apiKey }, guardrails, guardrailModel,
             inputGuardrailDone: precheck?.done === true, precheckUsage: precheck?.usage,
-            history: key ? node.context().get(key) || [] : [], tools, context, parentSignal, maxIterations: Math.min(20, Math.max(1, Number(config.maxIterations) || 4)) });
-          if (key) node.context().set(key, result.history.slice(-memory.maxMessages));
+            history, tools, context, parentSignal, trace, maxIterations: Math.min(20, Math.max(1, Number(config.maxIterations) || 4)) });
+          if (key) { node.context().set(key, result.history.slice(-memory.maxMessages)); trace('memory', 'saved', { messages: Math.min(result.history.length, memory.maxMessages) }); }
         } finally { if (key) activeSessions.delete(key); }
         msg.payload = result.output;
         msg.agent = { usage: result.usage, guardrailsUsage: result.guardrailUsage };
@@ -98,7 +100,13 @@ module.exports = function (RED) {
         await node.orchestrateAgent(msg, a2a ? { sessionId: a2a.sessionId, signal: a2a.signal } : {});
         send(msg);
         if (done) done();
-      } catch (err) { sanitizeGuardrailError(msg, err); if (done) done(err); else node.error(err, msg); }
+      } catch (err) {
+        sanitizeGuardrailError(msg, err);
+        if (!(err instanceof GuardrailError) && msg.req && msg.res && !(msg.statusCode >= 400)) {
+          msg.statusCode = 500; msg.payload = { error: 'agent_error' };
+        }
+        if (done) done(err); else node.error(err, msg);
+      }
     });
   }
   RED.nodes.registerType('agent-prompt', Prompt);

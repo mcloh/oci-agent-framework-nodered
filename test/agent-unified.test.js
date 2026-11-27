@@ -57,6 +57,8 @@ test('Agent unificado delega a outro Agent local e integra a resposta', async ()
     let result, error;
     await parent.handler({ payload: 'Pergunta' }, msg => { result = msg; }, err => { error = err; });
     assert.equal(error, undefined); assert.equal(result.payload, 'Resposta final'); assert.deepEqual(calls, ['parent', 'child', 'parent']);
+    assert.ok(result.agentLog.some(e => e.event === 'harness' && typeof e.parentRunId === 'string'));
+    assert.ok(result.agentLog.some(e => e.event === 'tool.invoke' && e.status === 'completed'));
   } finally { global.fetch = original; }
 });
 
@@ -84,5 +86,34 @@ test('Agent usa Remote agent selecionado diretamente', async () => {
   try {
     let result, error; await agent.handler({ payload: 'Pergunta' }, msg => { result = msg; }, err => { error = err; });
     assert.equal(error, undefined); assert.equal(result.payload, 'Resposta final'); assert.deepEqual(calls, ['model', 'remote', 'model']);
+  } finally { global.fetch = original; }
+});
+
+test('erros internos não devolvem entrada nem HTTP 200 ao Catch', async () => {
+  const types = {}, RED = { nodes: {
+    registerType: (name, fn) => { types[name] = fn; },
+    createNode: node => { node.on = (_, handler) => { node.handler = handler; }; node.warn = () => {}; },
+    getNode: id => ({ guards: { blockedWords: [] }, model: { endpoint: 'https://example.test/', modelName: 'model' } })[id]
+  } };
+  register(RED);
+  const agent = new types['ai-agent']({ guardrails: 'guards', model: 'model', servers: '["ausente"]' });
+  const msg = { payload: 'conteúdo confidencial', req: {}, res: {} }; let error;
+  await agent.handler(msg, () => assert.fail('não deve enviar'), err => { error = err; });
+  assert.ok(error); assert.equal(msg.statusCode, 500); assert.deepEqual(msg.payload, { error: 'agent_error' });
+});
+
+test('msg.agentLog registra decisões sem expor payload nem argumentos', async () => {
+  const types = {}, nodes = {};
+  const RED = { nodes: { registerType: (name, fn) => { types[name] = fn; }, createNode: node => { node.id = 'agent'; node.name = 'Teste'; node.on = (_, fn) => { node.handler = fn; }; node.warn = () => {}; node.context = () => ({ get: () => [], set: () => {} }); }, getNode: id => nodes[id] } };
+  register(RED); nodes.prompt = { template: 'Assistente' }; nodes.model = { endpoint: 'https://model.example/chat', modelName: 'model', timeoutMs: 1000 }; nodes.guards = { blockedWords: [] };
+  const agent = new types['ai-agent']({ prompt: 'prompt', model: 'model', guardrails: 'guards' });
+  const original = global.fetch; global.fetch = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'resposta privada' } }], usage: { total_tokens: 12, extra: 'segredo' } }) });
+  try {
+    let result; await agent.handler({ payload: 'entrada privada' }, msg => { result = msg; }, err => { if (err) throw err; });
+    assert.ok(result.agentLog.some(e => e.event === 'guardrails.input' && e.status === 'passed'));
+    assert.ok(result.agentLog.some(e => e.event === 'model.decision' && e.status === 'final'));
+    assert.ok(result.agentLog.some(e => e.event === 'harness' && e.status === 'completed'));
+    assert.doesNotMatch(JSON.stringify(result.agentLog), /entrada privada|resposta privada|segredo/);
+    assert.ok(result.agentLog.every(e => typeof e.runId === 'string' && typeof e.timestamp === 'string'));
   } finally { global.fetch = original; }
 });

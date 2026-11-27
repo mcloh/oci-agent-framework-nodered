@@ -20,9 +20,9 @@ Para PII e moderação, selecione separadamente na entrada e na saída: **allow*
 
 Em **PII ferramentas**, escolha uma política específica para argumentos de ferramentas MCP, HTTP e agentes A2A; por padrão ela segue a ação de PII de saída. A opção allow permite transmitir dados pessoais aos destinos configurados, mantendo independente a máscara da resposta final. Limite ferramentas e destinos aos necessários e garanta autorização para essa transmissão.
 
-A entrada é inspecionada antes do RAG; o contexto recuperado, argumentos e resultados de ferramentas e resposta final também são inspecionados. Em mask, e-mails, CPFs formatados e alguns telefones brasileiros são mascarados localmente antes da chamada ao avaliador. Outros dados podem ser enviados ao LLM avaliador antes da detecção: use um provedor compatível com a política de dados. A detecção e a escolha dos trechos pelo LLM são probabilísticas e não garantem anonimização completa. Falha de rede, timeout, resposta inválida ou impossibilidade de identificar trechos exatos para mascarar interrompem a execução. Em fluxos com Catch e HTTP response, violações bloqueadas retornam 403 e falhas de avaliação retornam 503, com payload genérico.
+A entrada é inspecionada antes do RAG; o contexto recuperado, argumentos e resultados de ferramentas e resposta final também são inspecionados. Em mask, e-mails, CPFs formatados e alguns telefones brasileiros são mascarados localmente antes da chamada ao avaliador. Outros dados podem ser enviados ao LLM avaliador antes da detecção: use um provedor compatível com a política de dados. A detecção e a escolha dos trechos pelo LLM são probabilísticas e não garantem anonimização completa. Falha de rede, timeout ou resposta inválida interrompem a execução. Se houver violação em mask e o avaliador não indicar trechos válidos, o conteúdo inteiro é substituído por `[MASKED]`; caso isso invalide os argumentos JSON de uma ferramenta, a chamada é interrompida. Em fluxos com Catch e HTTP response, violações bloqueadas retornam 403 e falhas de avaliação retornam 503, com payload genérico.
 
-O usuário paga ou consome quota por chamadas adicionais ao modelo de guardrails. A entrada, contexto RAG, argumentos e resultados de ferramentas e saída final podem ser avaliados separadamente. Cada avaliação solicita até 512 tokens de conclusão; o consumo efetivo depende do provedor. O agente não impõe teto de tokens de saída ao modelo principal.
+O usuário paga ou consome quota por chamadas adicionais ao modelo de guardrails. A entrada, contexto RAG, argumentos e resultados de ferramentas e saída final podem ser avaliados separadamente. Cada chamada solicita até 512 tokens de conclusão; se o JSON da classificação estiver inválido ou incompleto, é feita uma única nova tentativa. Se ela também falhar, a execução é interrompida. O consumo efetivo depende do provedor. O agente não impõe teto de tokens de saída ao modelo principal.
 
 ## Sessões por HTTP
 
@@ -38,9 +38,15 @@ No **RAG search**, informe uma descrição opcional e objetiva do conteúdo e do
 
 O limite de mensagens da memória é por sessão. Não há TTL nem limite de sessões; planeje retenção e proteção do context store. Os logs de debug do Node-RED podem conter mensagens e dados recuperados, dependendo do fluxo. Configure controles de acesso, retenção, monitoramento e recursos externos conforme a implantação.
 
+## Log do fluxo agêntico
+
+Cada execução acrescenta eventos estruturados em `msg.agentLog`. O array inclui horário, `runId`, identificação do Agent, evento, status e, quando aplicável, duração, quantidade de documentos, nome de ferramenta ou modelo e contagem de tokens. As execuções delegadas incluem `parentRunId`, permitindo relacionar os especialistas ao supervisor. O log acompanha a mensagem também em caso de erro tratado pelo Catch.
+
+O registro cobre as etapas observáveis do framework, como sessão, guardrails, RAG, conexão MCP, decisões de ferramenta, modelo, memória, delegação e entrada/saída A2A. Ele não registra automaticamente nodes arbitrários do fluxo nem o raciocínio interno do modelo. Para minimizar exposição, não inclui texto da conversa, prompts, dados recuperados, argumentos, resultados de ferramentas, tokens ou detalhes brutos de erros. Ele não é persistido automaticamente: conecte um Debug ou uma saída de observabilidade conforme a necessidade e a política de retenção.
+
 ## Delegação A2A
 
-No painel **Agentes A2A**, o Agent seleciona diretamente outros Agents locais e **Remote agent**. O Agent expõe os agentes selecionados ao modelo como ferramentas, sujeitas aos guardrails. Um Agent local executa sua própria orquestração e recebe uma cópia da mensagem com a tarefa delegada no payload. Seus campos de contexto e sessão acompanham a chamada local.
+No painel **Agentes A2A**, o Agent seleciona diretamente outros Agents locais e **Remote agent**. O Agent expõe os agentes selecionados ao modelo como ferramentas, sujeitas aos guardrails. Um Agent local executa sua própria orquestração e recebe uma cópia da mensagem com a tarefa delegada no payload. Em subfluxos, as referências MCP e A2A são resolvidas dentro da instância correspondente. Seus campos de contexto e sessão acompanham a chamada local.
 
 O Remote agent usa endpoint HTTPS JSON-RPC A2A 0.3, nome de ferramenta, descrição e token Bearer opcional. São suportados `message/send`, acompanhamento limitado por `tasks/get` e respostas textuais concluídas. Não há descoberta de Agent Card, OAuth interativo, streaming, arquivos, retomada de `input-required` ou manutenção de contexto remoto entre chamadas. Um timeout não cancela necessariamente a tarefa no servidor.
 
