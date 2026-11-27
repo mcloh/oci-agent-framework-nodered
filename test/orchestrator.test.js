@@ -83,3 +83,24 @@ test('Agent utiliza servidor MCP local sem conexão de rede', async () => {
   await orchestrate({ RED, node: agent, agent, config: { servers: '["server"]' }, msg: { payload: 'pedido' } });
   assert.equal(invoked, true);
 });
+
+test('reutiliza conexão MCP no ciclo entre coordenador e especialista sem misturar permissões', async () => {
+ const clientPath=require.resolve('../lib/mcp-client'),original=require(clientPath).connectMcp;let connects=0,closes=0;
+ require.cache[clientPath].exports.connectMcp=async server=>{connects++;return {tools:[{name:server.allowedTools}],selectTools:other=>[{name:other.allowedTools}],close:async()=>{closes++}}};
+ delete require.cache[require.resolve('../lib/orchestrator')];const {orchestrate}=require('../lib/orchestrator');
+ const remote1={id:'one',type:'mcp-server',endpoint:'https://same.example/mcp',allowedTools:'first',credentials:{token:'shared'}};
+ const remote2={id:'two',type:'mcp-server',endpoint:'https://same.example/mcp',allowedTools:'second',credentials:{token:'shared'}};
+ const RED={nodes:{getNode:id=>({one:remote1,two:remote2,child})[id]}};
+ const child={id:'child',type:'ai-agent',orchestrateAgent:async(msg,state)=>orchestrate({RED,node:child,agent:{id:'child',runAgent:async(_m,tools)=>assert.deepEqual(tools.map(x=>x.name),['second'])},config:{servers:'["two"]'},msg,state})};
+ const agent={id:'parent',runAgent:async(_m,tools)=>{assert.equal(tools[0].name,'first');await tools.find(t=>t.name==='local_child').invoke({message:'tarefa'})}};
+ try {await orchestrate({RED,node:{id:'parent',warn:()=>{}},agent,config:{servers:'["one"]',a2aAgents:'["child"]'},msg:{payload:'oi'}});assert.equal(connects,1);assert.equal(closes,1)}
+ finally{require.cache[clientPath].exports.connectMcp=original;delete require.cache[require.resolve('../lib/orchestrator')]}
+});
+
+test('conexões MCP com credenciais diferentes não são compartilhadas', async () => {
+ const clientPath=require.resolve('../lib/mcp-client'),original=require(clientPath).connectMcp;let connects=0,closes=0;
+ require.cache[clientPath].exports.connectMcp=async s=>{connects++;return {tools:[{name:s.allowedTools}],selectTools:()=>{throw Error('não deve compartilhar')},close:async()=>{closes++}}};
+ delete require.cache[require.resolve('../lib/orchestrator')];const {orchestrate}=require('../lib/orchestrator');
+ const nodes={one:{id:'one',type:'mcp-server',endpoint:'https://same.example/mcp',allowedTools:'one',credentials:{token:'a'}},two:{id:'two',type:'mcp-server',endpoint:'https://same.example/mcp',allowedTools:'two',credentials:{token:'b'}}};
+ try{await orchestrate({RED:{nodes:{getNode:id=>nodes[id]}},node:{id:'a',warn:()=>{}},agent:{id:'a',runAgent:async()=>{}},config:{servers:'["one","two"]'},msg:{payload:'oi'}});assert.equal(connects,2);assert.equal(closes,2)}finally{require.cache[clientPath].exports.connectMcp=original;delete require.cache[require.resolve('../lib/orchestrator')]}
+});

@@ -23,6 +23,8 @@ Configure **Oracle Database** com usuário, alias TNS, pasta da wallet e credenc
 - **Gravar:** recebe `msg.agentLog`, preserva `msg.payload` e retorna metadados em `msg.agentLogStore`. A gravação é idempotente pelo `traceId`: uma repetição atualiza a mesma execução.
 - **Consultar:** recebe filtros em `msg.logQuery` e devolve os documentos em `msg.agentLogStore.documents`, preservando `msg.payload`. Limite padrão 50 e máximo 200.
 
+Para registrar também execuções interrompidas, conecte a saída do **Catch** que recebe os erros do Agent ao mesmo gravador usado pela saída normal. Mantenha um Catch separado e sem saída para erros exclusivos do gravador, evitando que uma falha de observabilidade interfira no atendimento ou cause um ciclo. O trace inclui status `error` ou `blocked`, etapa e códigos de diagnóstico reconhecidos, sem mensagens brutas de exceção ou conteúdo da conversa.
+
 Filtros opcionais: `from`, `to` (datas ISO 8601), `agentId`, `sessionId`, `status`, `traceId`, `client`, `project` e `limit`. O filtro de agente inclui o agente raiz e os especialistas dos eventos, aceitando o identificador da instância ou o identificador do node no editor em subfluxos. O intervalo inclui execuções que se sobrepõem ao período. Para armazenar escopo, preencha opcionalmente `msg.agentLogScope` com `client`, `project` e/ou `environment`.
 
 ```json

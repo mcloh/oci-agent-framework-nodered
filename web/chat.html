@@ -66,7 +66,7 @@
       const raw = await response.text(); wait.remove();
       if (!response.ok) {
         let code = ''; try { code = JSON.parse(raw).error || ''; } catch (_) {}
-        const error = response.status === 403 || code === 'guardrail_blocked' ? 'Não foi possível processar esta mensagem com as regras de segurança. Revise o conteúdo e tente novamente.' : response.status === 503 || code === 'guardrail_unavailable' ? 'A verificação de segurança está indisponível no momento. Tente novamente em instantes.' : 'Não foi possível concluir a solicitação (HTTP ' + response.status + '). Tente novamente.';
+        const error = response.status === 429 || code === 'mcp_rate_limited' ? 'O serviço está recebendo muitas solicitações. Aguarde um instante e tente novamente.' : response.status === 403 || code === 'guardrail_blocked' ? 'Não foi possível processar esta mensagem com as regras de segurança. Revise o conteúdo e tente novamente.' : response.status === 503 || code === 'guardrail_unavailable' ? 'A verificação de segurança está indisponível no momento. Tente novamente em instantes.' : 'Não foi possível concluir a solicitação (HTTP ' + response.status + '). Tente novamente.';
         show('assistant', error, true, true); return;
       }
       show('assistant', raw || 'O assistente não retornou uma resposta.');

@@ -117,3 +117,11 @@ test('msg.agentLog registra decisões sem expor payload nem argumentos', async (
     assert.ok(result.agentLog.every(e => typeof e.runId === 'string' && typeof e.timestamp === 'string'));
   } finally { global.fetch = original; }
 });
+
+test('limitação MCP retorna HTTP 429 sem vazar detalhes', async () => {
+  const types={};const RED={nodes:{registerType:(name,fn)=>{types[name]=fn},createNode:node=>{node.on=(_,fn)=>{node.handler=fn};node.warn=()=>{}},getNode:()=>undefined}};
+  register(RED);const agent=new types['ai-agent']({});agent.orchestrateAgent=async()=>{const e=new Error('servidor privado retornou dados');e.code='MCP_RATE_LIMITED';throw e};
+  const msg={payload:'entrada',req:{},res:{}};let err;
+  await agent.handler(msg,()=>assert.fail('não deve enviar'),e=>{err=e});
+  assert.ok(err);assert.equal(msg.statusCode,429);assert.deepEqual(msg.payload,{error:'mcp_rate_limited'});
+});

@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { buildTrace, parseQuery, save, query } = require('../lib/oracle-agent-logs');
+const { errorCode } = require('../lib/agent-log');
 const base = () => ({ _msgid: 'message1', agentSessionId: 'session-secret', payload: 'conteúdo privado', agentLogScope: { client: 'tim', project: 'demo' }, agentLog: [
   { id: 'e1', timestamp: '2026-01-01T00:00:00.000Z', runId: 'root', agent: { id: 'agent', name: 'Agente', password: 'segredo' }, event: 'harness', status: 'started', payload: 'segredo' },
   { id: 'e2', timestamp: '2026-01-01T00:00:01.000Z', runId: 'child', parentRunId: 'root', agent: { id: 'instance-especialista', templateId: 'especialista', name: 'Especialista' }, event: 'model', status: 'completed', usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15, secret: 'segredo' } },
@@ -15,6 +16,20 @@ test('documento preserva árvore e métricas, sem conteúdo privado nem sessão 
   assert.equal(doc.sessionHash, crypto.createHash('sha256').update('session-secret').digest('hex'));
   assert.doesNotMatch(JSON.stringify(doc), /conteúdo privado|session-secret|segredo/);
   assert.deepEqual(doc.scope, { client: 'tim', project: 'demo' });
+});
+
+test('trace de erro preserva diagnóstico seguro e status sem incluir mensagem bruta', () => {
+  const msg = base();
+  msg.agentLog[2].status = 'error';
+  msg.agentLog[2].code = errorCode(new Error('Ferramenta start_line_session indisponível no estado aguardando_autorizacao'));
+  msg.error = { message: 'segredo de diagnóstico' };
+  const doc = buildTrace(msg);
+  assert.equal(doc.status, 'error');
+  assert.equal(doc.events[2].code, 'STATE_TOOL_NOT_ALLOWED');
+  assert.doesNotMatch(JSON.stringify(doc), /segredo|aguardando_autorizacao|start_line_session/);
+  assert.equal(errorCode({ code: 'MCP_RATE_LIMITED' }), 'MCP_RATE_LIMITED');
+  assert.equal(errorCode({ code: 'entrada-privada' }), 'ERROR');
+  assert.equal(errorCode(new Error('Limite de iterações do agente atingido')), 'AGENT_ITERATION_LIMIT');
 });
 
 test('valida filtros, intervalo, limite e rejeita operadores arbitrários', () => {

@@ -34,7 +34,7 @@ Use identificadores aleatórios e exclusivos por sessão. Eles não são uma for
 
 ## Integrações e segurança
 
-O MCP aceita HTTPS Streamable HTTP e, opcionalmente, Bearer token. Especifique uma lista explícita de ferramentas permitidas. O Agent obtém os nomes, descrições e parâmetros dessas ferramentas do servidor e os envia ao modelo. A conexão é aberta por execução e encerrada ao final. OAuth interativo, stdio e SSE legado não estão implementados. Antes de permitir ferramentas com efeitos externos, implemente autorização e confirmação apropriadas na ferramenta ou em outra camada confiável.
+O MCP aceita HTTPS Streamable HTTP e, opcionalmente, Bearer token. Especifique uma lista explícita de ferramentas permitidas. O Agent obtém os nomes, descrições e parâmetros dessas ferramentas do servidor e os envia ao modelo. A conexão é aberta por execução e encerrada ao final. Agentes locais na mesma execução reutilizam a conexão e a descoberta quando endpoint e credencial são iguais; cada agente continua limitado à própria lista de ferramentas. Uma resposta HTTP 429 do MCP chega ao fluxo como `mcp_rate_limited` e HTTP 429, sem repetição automática de operações. OAuth interativo, stdio e SSE legado não estão implementados. Antes de permitir ferramentas com efeitos externos, implemente autorização e confirmação apropriadas na ferramenta ou em outra camada confiável.
 
 No **RAG search**, informe uma descrição opcional e objetiva do conteúdo e do escopo da fonte. O harness envia essa descrição junto aos trechos recuperados; não há consulta ou chamada ao modelo adicional. A busca continua automática, e `msg.rag.documents` mantém os mesmos resultados.
 

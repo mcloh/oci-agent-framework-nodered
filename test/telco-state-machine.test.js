@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const {parseMachine,apply,inputEvent}=require('../lib/agent-state-machine');
 const config=parseMachine(require('../examples/telco-state-machine/machine.json'));
 function transition(s,e,source,data){return apply(config,s,e,source,data)}
+const exampleOffers=[{value_brl:15,payment_methods:['PIX','CARD']},{value_brl:30,payment_methods:['PIX','CARD']}];
+function withOffers(s){return transition(s,'ofertas_consultadas','tool',{recharge_offers:exampleOffers})}
 test('saldo exige confirmação do cliente e conserva linha e intenção',()=>{
  let s={status:config.initial,data:{}};
  assert.ok(!config.allowedTools[s.status].includes('get_prepaid_balance'));
@@ -14,7 +16,7 @@ test('saldo exige confirmação do cliente e conserva linha e intenção',()=>{
  assert.equal(s.data.agent.intent,'saldo');assert.ok(config.allowedTools[s.status].includes('start_line_session'));assert.ok(config.allowedTools[s.status].includes('get_prepaid_balance'));
 });
 test('recarga requer segunda confirmação e pagamento depende de evento do fluxo',()=>{
- let s={status:'autorizado',data:{agent:{phone:'+5511999991001'}}};
+ let s=withOffers({status:'autorizado',data:{agent:{phone:'+5511999991001'}}});
  assert.ok(!config.allowedTools[s.status].includes('create_recharge_payment'));
  s=transition(s,'solicitar_recarga','agent',{value_brl:30,payment_method:'PIX'});
  assert.ok(!config.allowedTools[s.status].includes('create_recharge_payment'));
@@ -38,6 +40,7 @@ test('restrições impedem alterar linha, sessão ou valores após confirmação
  assert.throws(()=>transition(s,'registrar_sessao','agent',{session_id:'x'}),/não permitida/);
  assert.throws(()=>transition(s,'registrar_sessao','tool',{phone:'+5521999992002',session_id:'x'}),/campo não permitido/);
  s=transition(s,'registrar_sessao','tool',{session_id:'x'});
+ s=withOffers(s);
  s=transition(s,'solicitar_recarga','agent',{value_brl:30,payment_method:'PIX'});
  s=transition(s,'confirmar_recarga','flow');
  const args={phone:'+5511999991001',session_id:'x',value_brl:30,payment_method:'PIX',idempotency_key:s.data.agent.idempotency_key};
@@ -68,7 +71,7 @@ test('captura código Pix e avança somente após retorno de criação bem-suced
 });
 
 test('runtime gera chave distinta por solicitação e registra sessão após confirmação',()=>{
- const before={status:'autorizado',data:{agent:{phone:'x',phone_masked:'x',modality:'TIM_PRE',intent:'saldo'}}};
+ const before=withOffers({status:'autorizado',data:{agent:{phone:'x',phone_masked:'x',modality:'TIM_PRE',intent:'saldo'}}});
  const a=transition(before,'solicitar_recarga','agent',{value_brl:15,payment_method:'PIX'});
  const b=transition(before,'solicitar_recarga','agent',{value_brl:15,payment_method:'PIX'});
  assert.notEqual(a.data.agent.idempotency_key,b.data.agent.idempotency_key);
@@ -97,9 +100,9 @@ test('resposta de Pix usa valores literais confirmados pela ferramenta',()=>{
 });
 
 test('normaliza meio de pagamento antes da confirmação',()=>{
- const s=transition({status:'autorizado',data:{}},'solicitar_recarga','agent',{value_brl:15,payment_method:'pix'});
+ const s=transition(withOffers({status:'autorizado',data:{}}),'solicitar_recarga','agent',{value_brl:15,payment_method:'pix'});
  assert.equal(s.data.agent.payment_method,'PIX');
- assert.throws(()=>transition({status:'autorizado',data:{}},'solicitar_recarga','agent',{value_brl:15,payment_method:3}),/campo de texto/);
+ assert.throws(()=>transition(withOffers({status:'autorizado',data:{}}),'solicitar_recarga','agent',{value_brl:15,payment_method:3}),/campo de texto/);
 });
 
 test('não confunde registro de sessão com autorização para pedir confirmação da recarga',()=>{
@@ -123,4 +126,28 @@ test('permite oferecer ajuda com recarga após informar saldo',()=>{
  assert.equal(responseFeedback(config,state,'Posso ajudar com mais alguma coisa, como fazer uma recarga ou consultar detalhes?'),null);
  assert.ok(responseFeedback(config,state,'Posso criar a solicitação de R$ 15 por Pix?'));
  assert.ok(responseFeedback(config,state,'Confirma a recarga de R$ 15 por Pix?'));
+});
+
+test('respostas livres só podem disparar eventos de confirmação previstos no estado',()=>{
+ const states=['aguardando_autorizacao','aguardando_recarga','aguardando_reautorizacao_pagamento'];
+ for(const state of states){const rule=config.semanticEvents.find(x=>x.state===state);assert.ok(rule);for(const e of rule.events)assert.ok(config.transitions.some(t=>t.from===state&&t.source==='flow'&&t.event===e.event));}
+ assert.equal(config.semanticEvents.some(x=>x.state==='inicio'),false);
+});
+
+test('valor e meio precisam ser verificados nas opções devolvidas pelo MCP',()=>{
+ const initial={status:'autorizado',data:{}};
+ assert.throws(()=>transition(initial,'solicitar_recarga','agent',{value_brl:25,payment_method:'PIX'}),/opções disponíveis/);
+ const ready=withOffers(initial);
+ assert.throws(()=>transition(ready,'solicitar_recarga','agent',{value_brl:25,payment_method:'PIX'}),/opções disponíveis/);
+ assert.throws(()=>transition(ready,'solicitar_recarga','agent',{value_brl:15,payment_method:'BOLETO'}),/opções disponíveis/);
+ assert.equal(transition(ready,'solicitar_recarga','agent',{value_brl:15,payment_method:'PIX'}).status,'aguardando_recarga');
+});
+
+test('sessão antiga sem ofertas revalida antes de aceitar confirmação',()=>{
+ const {recoveryEvent}=require('../lib/agent-state-machine');
+ const legacy={status:'aguardando_recarga',data:{agent:{value_brl:25,payment_method:'PIX'}}};
+ const event=recoveryEvent(config,legacy);assert.equal(event.event,'revalidar_oferta');
+ assert.equal(transition(legacy,event.event,'system').status,'autorizado');
+ const valid={status:'aguardando_recarga',data:{agent:{value_brl:15,payment_method:'PIX'},tool:{recharge_offers:exampleOffers}}};
+ assert.equal(recoveryEvent(config,valid),null);
 });

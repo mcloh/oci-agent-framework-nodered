@@ -4,6 +4,7 @@ const { execute, validateInput } = require('../lib/agent');
 const { evaluateGuardrails, GuardrailError, sanitizeGuardrailError } = require('../lib/guardrails');
 const { orchestrate } = require('../lib/orchestrator');
 const persistentMemory = require('../lib/oracle-agent-memory');
+const { classifyStateEvent } = require('../lib/state-semantic-event');
 const { lookup: lookupA2A } = require('../lib/a2a-flow');
 
 module.exports = function (RED) {
@@ -48,6 +49,10 @@ module.exports = function (RED) {
       const result = await evaluateGuardrails({ text, stage: 'input', config: guardrails, model, signal });
       msg.payload = result.text;
       return { done: true, usage: result.usage, wholeTextMasked: result.wholeTextMasked === true };
+    };
+    node.classifyStateInput = async function (text, rule, signal) {
+      const { guardrails, model } = guardrailSettings();
+      return classifyStateEvent({ text, rule, model, reasoningEffort: guardrails.guardrailReasoningEffort, signal });
     };
     node.runAgent = async function (msg, extraTools = [], context = '', precheck = null, parentSignal, trace = () => {}, responseOverride = null, responseFeedback = null) {
         const prompt = RED.nodes.getNode(config.prompt);
@@ -118,6 +123,7 @@ module.exports = function (RED) {
           node.warn(`Guardrails: código ${err.code}, etapa ${stage}, agente ${agentId}`);
         }
         sanitizeGuardrailError(msg, err);
+        if (err.code === 'MCP_RATE_LIMITED' && msg.req && msg.res) { msg.statusCode = 429; msg.payload = { error: 'mcp_rate_limited' }; }
         if (!(err instanceof GuardrailError) && msg.req && msg.res && !(msg.statusCode >= 400)) {
           msg.statusCode = 500; msg.payload = { error: 'agent_error' };
         }

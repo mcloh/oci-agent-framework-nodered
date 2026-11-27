@@ -100,7 +100,16 @@
       "requiredKeys": [
         "value_brl",
         "payment_method"
-      ]
+      ],
+      "matchAny": {
+        "collection": "tool.recharge_offers",
+        "equals": {
+          "value_brl": "value_brl"
+        },
+        "includes": {
+          "payment_method": "payment_methods"
+        }
+      }
     },
     {
       "from": "aguardando_recarga",
@@ -240,6 +249,27 @@
       "from": "pagamento_verificado",
       "event": "sessao_expirada",
       "to": "aguardando_reautorizacao_pagamento",
+      "source": "system"
+    },
+    {
+      "from": "aguardando_reautorizacao_pagamento",
+      "event": "recusar_reautorizacao",
+      "to": "aguardando_reautorizacao_pagamento",
+      "source": "flow"
+    },
+    {
+      "from": "autorizado",
+      "event": "ofertas_consultadas",
+      "to": "autorizado",
+      "source": "tool",
+      "dataKeys": [
+        "recharge_offers"
+      ]
+    },
+    {
+      "from": "aguardando_recarga",
+      "event": "revalidar_oferta",
+      "to": "autorizado",
       "source": "system"
     }
   ],
@@ -390,6 +420,17 @@
         "trocar linha",
         "trocar de linha",
         "quero trocar de linha"
+      ]
+    },
+    {
+      "state": "aguardando_reautorizacao_pagamento",
+      "event": "recusar_reautorizacao",
+      "equals": [
+        "não",
+        "nao",
+        "não autorizo",
+        "nao autorizo",
+        "cancelar"
       ]
     }
   ],
@@ -576,6 +617,14 @@
         "payment_url": "result.payment_url",
         "payment_expires_at": "result.expires_at"
       }
+    },
+    {
+      "tool": "list_recharge_options",
+      "state": "autorizado",
+      "event": "ofertas_consultadas",
+      "fields": {
+        "recharge_offers": "result.offers"
+      }
     }
   ],
   "responseChecks": [
@@ -614,6 +663,63 @@
         "agent.payment_method": "CARD"
       },
       "template": "Solicitação de recarga de R$ {{agent.value_brl}} para {{agent.phone_masked}} criada. Pagamento por cartão pendente.\n\nCheckout: {{tool.payment_url}}\nValidade (UTC): {{tool.payment_expires_at}}\nProtocolo: {{tool.protocol}}"
+    }
+  ],
+  "semanticEvents": [
+    {
+      "state": "aguardando_autorizacao",
+      "question": "A pessoa confirma estar autorizada a usar a linha informada para o atendimento?",
+      "events": [
+        {
+          "event": "confirmar_linha",
+          "meaning": "A pessoa afirma de forma clara que está autorizada e concorda em usar a linha."
+        },
+        {
+          "event": "recusar_linha",
+          "meaning": "A pessoa recusa ou nega a autorização de uso da linha."
+        }
+      ]
+    },
+    {
+      "state": "aguardando_recarga",
+      "question": "A pessoa confirma criar a solicitação de recarga exatamente conforme o resumo já apresentado?",
+      "events": [
+        {
+          "event": "confirmar_recarga",
+          "meaning": "A pessoa confirma claramente a criação da solicitação nas condições do resumo, sem alterá-las."
+        },
+        {
+          "event": "recusar_recarga",
+          "meaning": "A pessoa recusa ou cancela a criação da solicitação de recarga."
+        }
+      ]
+    },
+    {
+      "state": "aguardando_reautorizacao_pagamento",
+      "question": "A pessoa confirma novamente estar autorizada a usar a linha para consultar a operação pendente?",
+      "events": [
+        {
+          "event": "confirmar_reautorizacao",
+          "meaning": "A pessoa confirma claramente estar autorizada e concorda com a consulta."
+        },
+        {
+          "event": "recusar_reautorizacao",
+          "meaning": "A pessoa recusa ou nega a autorização para consultar a operação pendente."
+        }
+      ]
+    }
+  ],
+  "recoveries": [
+    {
+      "state": "aguardando_recarga",
+      "event": "revalidar_oferta",
+      "collection": "tool.recharge_offers",
+      "equals": {
+        "agent.value_brl": "value_brl"
+      },
+      "includes": {
+        "agent.payment_method": "payment_methods"
+      }
     }
   ]
 }

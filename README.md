@@ -16,7 +16,7 @@ O repositório também contém scripts para construir uma base RAG em Oracle AI 
 - **RAG ingest / RAG search:** chamam o serviço REST de ingestão e consulta. Cliente, projeto e demais entradas aceitam valores fixos ou propriedades de `msg`.
 - **Guardrails:** PII e moderação na entrada e saída, prompt injection na entrada, regras de negócio opcionais e seleção de um LLM avaliador. PII e moderação permitem escolher allow, block ou mask separadamente para entrada e saída; prompt injection pode ser ativado ou desativado. O padrão é block.
 - **Sessão e memória:** o Agent obtém o identificador de um header HTTP, propriedade de `msg` ou `msg.agentSessionId` já preenchido. O histórico pode ser mantido no context store do Node-RED ou persistido no Oracle Database.
-- **Estado compartilhado:** o Agent pode coordenar uma máquina de estados genérica entre agentes locais, com eventos, ferramentas, expiração e respostas configuráveis por estado. Veja [Máquina de estados](docs/agent-state-machine.md) e o [exemplo Telco](examples/telco-state-machine/README.md).
+- **Estado compartilhado:** o Agent pode coordenar uma máquina de estados genérica entre agentes locais, com eventos literais ou interpretação semântica configurável, ferramentas, expiração e respostas por estado. Veja [Máquina de estados](docs/agent-state-machine.md) e o [exemplo Telco](examples/telco-state-machine/README.md).
 - **Oracle agent logs:** grava e consulta logs estruturados em JSON nativo no Oracle Database.
 - **RAG Oracle:** textos são divididos em trechos, vetorizados por um modelo ONNX no banco e pesquisados por distância cosseno, com filtro por cliente e projeto.
 
