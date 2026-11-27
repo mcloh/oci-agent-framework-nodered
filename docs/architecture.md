@@ -28,8 +28,9 @@ flowchart LR
     A --> P[Prompt]
     A --> M[Modelo Chat Completions]
     A --> MEM[Memória: context store ou Oracle]
+    A --> FSM[Máquina de estados compartilhada opcional]
+    FSM --> MEM
     A --> G[Guardrails de entrada e saída]
-    A --> T[Ferramenta HTTP opcional]
     G --> GM[LLM avaliador]
     A --> OUT[Resposta Node-RED]
     OUT -. opcional .-> LOG[Oracle agent logs]
@@ -50,10 +51,12 @@ O Agent seleciona diretamente Agents locais e Remote agents; os componentes sele
 
 ## Estado e limites
 
+A máquina de estados opcional no Agent raiz compartilha transições e dados entre agentes locais da mesma sessão. A definição, as origens dos eventos e a liberação de ferramentas por estado são configuradas no Agent. Veja [Máquina de estados](agent-state-machine.md).
+
 A memória pertence ao node Agent e é separada por identificador de sessão. O armazenamento pode usar o context store do Node-RED ou o schema Oracle `AGENT_MEMORY`. O context store padrão do Node-RED é volátil. No Oracle, a chave combina o ID do agente com o hash da sessão, e uma revisão detecta conflitos de atualização. O número de mensagens é limitado, mas não há TTL, política de exclusão nem limite global de sessões implementados pelo framework. Chamadas simultâneas à mesma sessão são recusadas no mesmo node de agente. Veja [Memória no Oracle](oracle-agent-memory.md).
 
 A entrada A2A expõe JSON-RPC 0.3 e 1.0 e HTTP+JSON 1.0, Agent Card, eventos SSE e tarefas gerenciadas em memória. A saída A2A devolve a resposta do fluxo ao cliente. A delegação A2A remota suporta JSON-RPC 0.3 por `message/send`, com acompanhamento limitado por `tasks/get` e resposta textual concluída. Não suporta descoberta automática de Agent Card, streaming, arquivos, OAuth interativo ou retomada de `input-required`. A implementação limita ciclos e profundidade de delegação local; serviços remotos podem ter suas próprias cadeias e continuar uma tarefa após timeout.
 
-Os guardrails baseados em LLM são classificadores probabilísticos. A verificação local identifica alguns formatos comuns de e-mail, CPF formatado e telefone brasileiro quando PII está ativado; ela não cobre todas as formas de dado pessoal. O prompt instrui o agente a tratar contexto como dados não confiáveis, mas isso não é uma barreira formal contra prompt injection. A avaliação de saída não desfaz ações externas já realizadas. Os argumentos das ferramentas não são validados contra JSON Schema pelo framework. Não há aprovação humana, streaming incremental de tokens do modelo, observabilidade OpenTelemetry ou suporte a múltiplas ferramentas HTTP configuradas no agente.
+Os guardrails baseados em LLM são classificadores probabilísticos. A verificação local identifica alguns formatos comuns de e-mail, CPF formatado e telefone brasileiro quando PII está ativado; ela não cobre todas as formas de dado pessoal. O prompt instrui o agente a tratar contexto como dados não confiáveis, mas isso não é uma barreira formal contra prompt injection. A avaliação de saída não desfaz ações externas já realizadas. Os argumentos das ferramentas não são validados contra JSON Schema pelo framework. Não há aprovação humana, streaming incremental de tokens do modelo ou observabilidade OpenTelemetry.
 
 O serviço Oracle emprega um token de aplicação único. O filtro cliente/projeto organiza e restringe as consultas quando usado, mas não impede que um portador do token escolha outro segmento. Um componente externo deve autenticar e autorizar os usuários por escopo quando necessário.

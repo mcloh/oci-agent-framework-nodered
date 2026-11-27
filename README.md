@@ -14,6 +14,7 @@ O repositório também contém scripts para construir uma base RAG em Oracle AI 
 - **RAG ingest / RAG search:** chamam o serviço REST de ingestão e consulta. Cliente, projeto e demais entradas aceitam valores fixos ou propriedades de `msg`.
 - **Guardrails:** PII e moderação na entrada e saída, prompt injection na entrada, regras de negócio opcionais e seleção de um LLM avaliador. PII e moderação permitem escolher allow, block ou mask separadamente para entrada e saída; prompt injection pode ser ativado ou desativado. O padrão é block.
 - **Sessão e memória:** o Agent obtém o identificador de um header HTTP, propriedade de `msg` ou `msg.agentSessionId` já preenchido. O histórico pode ser mantido no context store do Node-RED ou persistido no Oracle Database.
+- **Estado compartilhado:** o Agent pode coordenar uma máquina de estados entre agentes locais, com transições e ferramentas por estado configuráveis. Veja [Máquina de estados](docs/agent-state-machine.md).
 - **Oracle agent logs:** grava e consulta logs estruturados em JSON nativo no Oracle Database.
 - **RAG Oracle:** textos são divididos em trechos, vetorizados por um modelo ONNX no banco e pesquisados por distância cosseno, com filtro por cliente e projeto.
 
@@ -29,11 +30,11 @@ cd ~/.node-red
 npm install /caminho/para/oci-agent-framework-nodered
 ```
 
-Reinicie o Node-RED. Na paleta **AI**, adicione **AI agent** e, conforme necessário, **RAG search**, **RAG ingest**, **Remote MCP server**, **Local MCP server**, **MCP tool**, **MCP tool response** e **Remote agent**. O prompt, os modelos, a memória, os guardrails, a ferramenta HTTP e o serviço RAG são configurações compartilháveis.
+Reinicie o Node-RED. Na paleta **AI**, adicione **AI agent** e, conforme necessário, **RAG search**, **RAG ingest**, **Remote MCP server**, **Local MCP server**, **MCP tool**, **MCP tool response** e **Remote agent**. O prompt, os modelos, a memória, os guardrails e o serviço RAG são configurações compartilháveis.
 
 ## Primeiro fluxo
 
-1. Configure um **AI agent** com prompt, modelo e guardrails. Opcionalmente, configure memória e uma ferramenta HTTP.
+1. Configure um **AI agent** com prompt, modelo e guardrails. Opcionalmente, configure memória e selecione servidores MCP.
 2. Para RAG, configure a URL base HTTPS da API e o token no serviço RAG. Adicione **RAG search**, definindo cliente, projeto e consulta como valor fixo ou propriedade de `msg`.
 3. Para MCP remoto, configure o **Remote MCP server** com endpoint e ferramentas autorizadas. Para MCP local, conecte **MCP tool → Function/HTTP request/Subflow → MCP tool response** e selecione as tools no **Local MCP server**.
 4. Para A2A, adicione **Remote agent** para cada endpoint remoto e/ou outros **AI agent** locais. Informe a descrição de cada especialista.

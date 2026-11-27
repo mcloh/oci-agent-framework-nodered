@@ -32,11 +32,12 @@ def main():
     root = Path(__file__).resolve().parent.parent
     with oracledb.connect(user='AGENT_MEMORY', password=password, **common) as connection:
         with connection.cursor() as cursor:
-            source = '\n'.join(line for line in (root / 'sql/oracle-agent-memory-schema.sql').read_text().splitlines() if not line.lstrip().startswith('--'))
-            for statement in source.split(';'):
-                if statement.strip():
-                    cursor.execute(statement)
-    print('Schema AGENT_MEMORY, tabela e índice criados.')
+            for sql_file in ('oracle-agent-memory-schema.sql', 'oracle-agent-state-schema.sql'):
+                source = '\n'.join(line for line in (root / 'sql' / sql_file).read_text().splitlines() if not line.lstrip().startswith('--'))
+                for statement in source.split(';'):
+                    if statement.strip():
+                        cursor.execute(statement)
+    print('Schema AGENT_MEMORY, tabelas e índice criados.')
 
 
 if __name__ == '__main__':

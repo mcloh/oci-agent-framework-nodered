@@ -24,11 +24,6 @@ module.exports = function (RED) {
     this.guardrailModel = config.guardrailModel === '_ADD_' ? '' : (config.guardrailModel || '');
     this.businessPrompt = config.businessPrompt || '';
   }
-  function Tool(config) {
-    RED.nodes.createNode(this, config);
-    this.toolName = config.toolName; this.description = config.description || '';
-    this.endpoint = config.endpoint; this.schema = config.schema || '{"type":"object","properties":{}}';
-  }
   function Memory(config) {
     RED.nodes.createNode(this, config);
     this.maxMessages = Math.max(2, Math.floor((Number(config.maxMessages) || 20) / 2) * 2);
@@ -60,8 +55,7 @@ module.exports = function (RED) {
         if (!prompt || !model || !guardrails) throw new Error('Configure prompt, modelo e guardrails');
         const guardrailModel = guardrailSettings().model;
         const memory = config.memory && RED.nodes.getNode(config.memory);
-        const tool = config.tool && RED.nodes.getNode(config.tool);
-        if (config.memory && !memory || config.tool && !tool) throw new Error('Configuração de memória ou ferramenta não encontrada');
+        if (config.memory && !memory) throw new Error('Configuração de memória não encontrada');
         const session = memory ? msg.agentSessionId : null;
         if (memory && (typeof session !== 'string' || !session || session.length > 256)) throw new Error('Informe msg.agentSessionId como texto não vazio de até 256 caracteres');
         const key = memory ? 'agent-session-' + require('crypto').createHash('sha256').update(session).digest('hex') : null;
@@ -69,19 +63,7 @@ module.exports = function (RED) {
         if (key) activeSessions.add(key);
         let result;
         try {
-          let tools = [];
-          if (tool) {
-            const endpoint = new URL(tool.endpoint);
-            if (!['http:', 'https:'].includes(endpoint.protocol)) throw new Error('Endpoint da ferramenta deve usar HTTP ou HTTPS');
-            const parameters = JSON.parse(tool.schema);
-            if (!parameters || parameters.type !== 'object') throw new Error('Schema da ferramenta deve ser um objeto JSON Schema');
-            tools = [{ name: tool.toolName, description: tool.description, parameters, invoke: async (args, signal) => {
-              const response = await fetch(endpoint, { method: 'POST', redirect: 'error', signal, headers: { 'content-type': 'application/json', ...(tool.credentials?.apiKey ? { authorization: `Bearer ${tool.credentials.apiKey}` } : {}) }, body: JSON.stringify(args) });
-              if (!response.ok) throw new Error(`Ferramenta retornou HTTP ${response.status}`);
-              return response.text();
-            } }];
-          }
-          tools.push(...extraTools);
+          const tools = [...extraTools];
           if (new Set(tools.map(t => t.name)).size !== tools.length) throw new Error('Nomes de ferramentas duplicados');
           let revision = 0, pool;
           let history = key ? node.context().get(key) || [] : [];
@@ -129,7 +111,6 @@ module.exports = function (RED) {
   RED.nodes.registerType('agent-prompt', Prompt);
   RED.nodes.registerType('agent-model', Model, { credentials: { apiKey: { type: 'password' } } });
   RED.nodes.registerType('agent-guardrails', Guardrails);
-  RED.nodes.registerType('agent-tool-http', Tool, { credentials: { apiKey: { type: 'password' } } });
   RED.nodes.registerType('agent-memory', Memory);
   RED.nodes.registerType('ai-agent', Agent);
 };
