@@ -43,3 +43,17 @@ test('reporta variável ausente e resposta HTTP inválida', async () => {
   const options = base(); options.fetchImpl = async () => ({ ok: false, status: 401 });
   await assert.rejects(execute(options), /HTTP 401/);
 });
+
+test('reavalia resposta incompatível com estado antes de enviá-la', async () => {
+  const options=base(); let calls=0;
+  options.outputFeedback=text=>text==='resposta incompatível'?'Use a ferramenta correta.':null;
+  options.fetchImpl=async (url,request)=>{calls++; const body=JSON.parse(request.body);if(calls===2)assert.match(body.messages.at(-1).content,/ferramenta correta/);return {ok:true,json:async()=>({choices:[{message:{content:calls===1?'resposta incompatível':'resposta válida'}}]})}};
+  const result=await execute(options);assert.equal(result.output,'resposta válida');assert.equal(calls,2);assert.equal(result.history.length,2);
+});
+
+test('agente pode corrigir evento de estado recusado sem aceitar a transição', async () => {
+ const options=base();let calls=0;
+ options.tools=[{name:'agent_state_transition',parameters:{type:'object'},invoke:async()=>{throw new Error('Máquina de estados: transição não permitida')}}];
+ options.fetchImpl=async (url,request)=>{calls++;const messages=JSON.parse(request.body).messages;if(calls===1)return {ok:true,json:async()=>({choices:[{message:{role:'assistant',content:null,tool_calls:[{id:'x',type:'function',function:{name:'agent_state_transition',arguments:'{}'}}]}}]})};assert.match(messages.at(-1).content,/Transição recusada/);return {ok:true,json:async()=>({choices:[{message:{content:'Vou solicitar a confirmação.'}}]})}};
+ const result=await execute(options);assert.equal(result.output,'Vou solicitar a confirmação.');assert.equal(calls,2);
+});

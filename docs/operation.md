@@ -12,6 +12,8 @@ https://inference.generativeai.<regiao>.oci.oraclecloud.com/openai/v1/chat/compl
 
 No editor, informe essa URL, o nome do modelo e uma API key apropriada no campo de credencial. O runtime envia a chave como Bearer token. Verifique os requisitos e as opções de autenticação na [documentação OCI Chat Completions](https://docs.oracle.com/en-us/iaas/Content/generative-ai/chat-completions-api.htm); este node não implementa assinatura OCI nativa ou aquisição/renovação de credenciais IAM. A interface Responses API não é implementada por este framework.
 
+O node de guardrails permite selecionar opcionalmente `reasoning_effort` para provedores compatíveis. O classificador envia apenas as categorias ativas e, se a primeira resposta for truncada, repete uma vez com limite de saída maior. Em erro ou resultado inválido, mantém o bloqueio da execução. Quando a avaliação bloqueia ou fica indisponível, o runtime registra somente código, etapa e identificador do agente no log do Node-RED, sem o conteúdo avaliado. Para provedores sem suporte ao parâmetro, deixe o esforço no padrão do modelo.
+
 As credenciais são inseridas nos campos de credenciais do Node-RED e não devem ser colocadas em prompts ou em fluxos exportados. Configure a proteção de credenciais e o acesso ao editor no runtime. A configuração de memória e o acesso ao serviço de modelo não são criados automaticamente.
 
 ## Guardrails
@@ -22,7 +24,7 @@ Em **PII ferramentas**, escolha uma política específica para argumentos de fer
 
 A entrada é inspecionada antes do RAG; o contexto recuperado, argumentos e resultados de ferramentas e resposta final também são inspecionados. Em mask, e-mails, CPFs formatados e alguns telefones brasileiros são mascarados localmente antes da chamada ao avaliador. Outros dados podem ser enviados ao LLM avaliador antes da detecção: use um provedor compatível com a política de dados. A detecção e a escolha dos trechos pelo LLM são probabilísticas e não garantem anonimização completa. Falha de rede, timeout ou resposta inválida interrompem a execução. Se houver violação em mask e o avaliador não indicar trechos válidos, o conteúdo inteiro é substituído por `[MASKED]`; caso isso invalide os argumentos JSON de uma ferramenta, a chamada é interrompida. Em fluxos com Catch e HTTP response, violações bloqueadas retornam 403 e falhas de avaliação retornam 503, com payload genérico.
 
-O usuário paga ou consome quota por chamadas adicionais ao modelo de guardrails. A entrada, contexto RAG, argumentos e resultados de ferramentas e saída final podem ser avaliados separadamente. Cada chamada solicita até 512 tokens de conclusão; se o JSON da classificação estiver inválido ou incompleto, é feita uma única nova tentativa. Se ela também falhar, a execução é interrompida. O consumo efetivo depende do provedor. O agente não impõe teto de tokens de saída ao modelo principal.
+O usuário paga ou consome quota por chamadas adicionais ao modelo de guardrails. A entrada, contexto RAG, argumentos e resultados de ferramentas e saída final podem ser avaliados separadamente. A primeira tentativa solicita até 512 tokens de conclusão. Se o JSON da classificação estiver inválido ou incompleto, é feita uma única nova tentativa; se a primeira resposta tiver sido truncada (`finish_reason=length`), o limite dessa tentativa aumenta para 1536 tokens. Se ela também falhar, a execução é interrompida. O consumo efetivo depende do provedor. O agente não impõe teto de tokens de saída ao modelo principal.
 
 ## Sessões por HTTP
 

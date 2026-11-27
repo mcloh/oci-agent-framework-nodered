@@ -14,7 +14,7 @@ O repositório também contém scripts para construir uma base RAG em Oracle AI 
 - **RAG ingest / RAG search:** chamam o serviço REST de ingestão e consulta. Cliente, projeto e demais entradas aceitam valores fixos ou propriedades de `msg`.
 - **Guardrails:** PII e moderação na entrada e saída, prompt injection na entrada, regras de negócio opcionais e seleção de um LLM avaliador. PII e moderação permitem escolher allow, block ou mask separadamente para entrada e saída; prompt injection pode ser ativado ou desativado. O padrão é block.
 - **Sessão e memória:** o Agent obtém o identificador de um header HTTP, propriedade de `msg` ou `msg.agentSessionId` já preenchido. O histórico pode ser mantido no context store do Node-RED ou persistido no Oracle Database.
-- **Estado compartilhado:** o Agent pode coordenar uma máquina de estados entre agentes locais, com transições e ferramentas por estado configuráveis. Veja [Máquina de estados](docs/agent-state-machine.md).
+- **Estado compartilhado:** o Agent pode coordenar uma máquina de estados genérica entre agentes locais, com eventos, ferramentas, expiração e respostas configuráveis por estado. Veja [Máquina de estados](docs/agent-state-machine.md) e o [exemplo Telco](examples/telco-state-machine/README.md).
 - **Oracle agent logs:** grava e consulta logs estruturados em JSON nativo no Oracle Database.
 - **RAG Oracle:** textos são divididos em trechos, vetorizados por um modelo ONNX no banco e pesquisados por distância cosseno, com filtro por cliente e projeto.
 
@@ -40,6 +40,7 @@ Reinicie o Node-RED. Na paleta **AI**, adicione **AI agent** e, conforme necess�
 4. Para A2A, adicione **Remote agent** para cada endpoint remoto e/ou outros **AI agent** locais. Informe a descrição de cada especialista.
 5. Na configuração do Agent coordenador, selecione o RAG, os servidores MCP e os agentes A2A. As referências são feitas no editor; não são necessários fios entre esses componentes.
 6. Conecte a entrada e a saída do Agent ao fluxo. Para memória, configure o node de memória e a origem da sessão; em HTTP, uma opção é ler `X-Session-Id`.
+7. Para controle explícito de estado, configure o campo **Estados (JSON)** do Agent coordenador. Defina estados, eventos, ferramentas permitidas e, se necessário, persistência Oracle conforme [Máquina de estados](docs/agent-state-machine.md).
 
 O texto de entrada padrão é `msg.payload`; a resposta também chega em `msg.payload`. Resultados da busca ficam em `msg.rag.documents`, e consumo informado pelos provedores fica em `msg.agent.usage` e `msg.agent.guardrailsUsage` nas execuções bem-sucedidas. O registro operacional fica em `msg.agentLog`. Erros são encaminhados ao node **Catch**.
 

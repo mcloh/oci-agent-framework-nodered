@@ -33,7 +33,7 @@ test('orquestrador transmite estado ao especialista e persiste entre turnos', as
   const RED={nodes:{getNode:id=>({memory:{storage:'volatile'},child})[id]}};
   const agent={id:'supervisor',runAgent:async (msg,tools,context)=>{
     assert.equal(JSON.parse(context).estado_compartilhado.status,'confirmed');
-    const delegate=tools.find(t=>t.name==='local_child'); assert.equal(await delegate.invoke({message:'tarefa'}),'especialista');
+    const delegate=tools.find(t=>t.name==='local_child'); assert.deepEqual(JSON.parse(await delegate.invoke({message:'tarefa'})).resposta,'especialista');
     const transition=tools.find(t=>t.name==='agent_state_transition');
     await assert.rejects(transition.invoke({event:'confirm'}),/não permitida/);
     await transition.invoke({event:'finish',data:{done:true}});

@@ -17,6 +17,7 @@
     "schemas/",
     "web/",
     "docs/",
+    "examples/",
     "test/",
     "README.md"
   ],

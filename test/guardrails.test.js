@@ -131,3 +131,25 @@ test('máscara integral dos argumentos inválidos impede chamada à ferramenta',
     } }), e => e.code === 'GUARDRAIL_UNAVAILABLE');
   assert.equal(invoked, false);
 });
+
+test('envia somente categorias ativas e raciocínio opcional ao classificador', async () => {
+  await evaluateGuardrails({text:'olá', stage:'input', config:{injectionInput:true,guardrailReasoningEffort:'low'}, model, fetchImpl:async(_,request)=>{
+    const body=JSON.parse(request.body); assert.equal(body.reasoning_effort,'low');
+    assert.match(body.messages[0].content,/"injection":false/);
+    assert.doesNotMatch(body.messages[0].content,/"pii"|"moderation"|"business"/);
+    return response({injection:false});
+  }});
+  await evaluateGuardrails({text:'olá', stage:'input', config:{injectionInput:true}, model, fetchImpl:async(_,request)=>{
+    assert.equal(JSON.parse(request.body).reasoning_effort,undefined); return response({injection:false});
+  }});
+});
+
+test('aumenta o limite somente quando a resposta é truncada', async () => {
+  let calls=0;
+  await evaluateGuardrails({text:'olá',stage:'input',config:{injectionInput:true},model,fetchImpl:async(_,request)=>{
+    const body=JSON.parse(request.body);calls++;
+    if(calls===1){assert.equal(body.max_completion_tokens,512);return {ok:true,json:async()=>({choices:[{finish_reason:'length',message:{content:''}}]})};}
+    assert.equal(body.max_completion_tokens,1536);return response({injection:false});
+  }});
+  assert.equal(calls,2);
+});

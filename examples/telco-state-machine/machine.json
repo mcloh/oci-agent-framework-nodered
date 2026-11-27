@@ -1,0 +1,619 @@
+{
+  "initial": "inicio",
+  "transitions": [
+    {
+      "from": "inicio",
+      "event": "solicitar_autorizacao",
+      "to": "aguardando_autorizacao",
+      "source": "agent",
+      "dataKeys": [
+        "phone",
+        "phone_masked",
+        "modality",
+        "intent"
+      ],
+      "requiredKeys": [
+        "phone",
+        "phone_masked",
+        "modality",
+        "intent"
+      ]
+    },
+    {
+      "from": "aguardando_autorizacao",
+      "event": "confirmar_linha",
+      "to": "autorizado",
+      "source": "flow"
+    },
+    {
+      "from": "aguardando_autorizacao",
+      "event": "recusar_linha",
+      "to": "inicio",
+      "source": "flow",
+      "clearData": true
+    },
+    {
+      "from": "autorizado",
+      "event": "registrar_sessao",
+      "to": "autorizado",
+      "source": "tool",
+      "dataKeys": [
+        "session_id",
+        "expires_at"
+      ]
+    },
+    {
+      "from": "aguardando_recarga",
+      "event": "registrar_sessao",
+      "to": "aguardando_recarga",
+      "source": "tool",
+      "dataKeys": [
+        "session_id",
+        "expires_at"
+      ]
+    },
+    {
+      "from": "recarga_confirmada",
+      "event": "registrar_sessao",
+      "to": "recarga_confirmada",
+      "source": "tool",
+      "dataKeys": [
+        "session_id",
+        "expires_at"
+      ]
+    },
+    {
+      "from": "pagamento_pendente",
+      "event": "registrar_sessao",
+      "to": "pagamento_pendente",
+      "source": "tool",
+      "dataKeys": [
+        "session_id",
+        "expires_at"
+      ]
+    },
+    {
+      "from": "pagamento_verificado",
+      "event": "registrar_sessao",
+      "to": "pagamento_verificado",
+      "source": "tool",
+      "dataKeys": [
+        "session_id",
+        "expires_at"
+      ]
+    },
+    {
+      "from": "autorizado",
+      "event": "solicitar_recarga",
+      "to": "aguardando_recarga",
+      "source": "agent",
+      "dataKeys": [
+        "value_brl",
+        "payment_method"
+      ],
+      "generatedKeys": [
+        "idempotency_key"
+      ],
+      "uppercaseKeys": [
+        "payment_method"
+      ],
+      "requiredKeys": [
+        "value_brl",
+        "payment_method"
+      ]
+    },
+    {
+      "from": "aguardando_recarga",
+      "event": "confirmar_recarga",
+      "to": "recarga_confirmada",
+      "source": "flow"
+    },
+    {
+      "from": "aguardando_recarga",
+      "event": "recusar_recarga",
+      "to": "autorizado",
+      "source": "flow"
+    },
+    {
+      "from": "recarga_confirmada",
+      "event": "pagamento_criado",
+      "to": "pagamento_pendente",
+      "source": "tool",
+      "dataKeys": [
+        "transaction_id",
+        "status",
+        "protocol",
+        "pix_copy_paste",
+        "payment_url",
+        "payment_expires_at"
+      ]
+    },
+    {
+      "from": "recarga_confirmada",
+      "event": "alterar_recarga",
+      "to": "autorizado",
+      "source": "agent",
+      "dataKeys": []
+    },
+    {
+      "from": "aguardando_reautorizacao_pagamento",
+      "event": "confirmar_reautorizacao",
+      "to": "pagamento_pendente",
+      "source": "flow"
+    },
+    {
+      "from": "pagamento_pendente",
+      "event": "pagamento_verificado",
+      "to": "pagamento_verificado",
+      "source": "flow"
+    },
+    {
+      "from": "pagamento_pendente",
+      "event": "encerrar_recarga",
+      "to": "autorizado",
+      "source": "flow"
+    },
+    {
+      "from": "pagamento_verificado",
+      "event": "recarga_concluida",
+      "to": "autorizado",
+      "source": "agent",
+      "dataKeys": []
+    },
+    {
+      "from": "aguardando_autorizacao",
+      "event": "trocar_linha",
+      "to": "inicio",
+      "source": "flow",
+      "clearData": true
+    },
+    {
+      "from": "autorizado",
+      "event": "trocar_linha",
+      "to": "inicio",
+      "source": "flow",
+      "clearData": true
+    },
+    {
+      "from": "aguardando_recarga",
+      "event": "trocar_linha",
+      "to": "inicio",
+      "source": "flow",
+      "clearData": true
+    },
+    {
+      "from": "recarga_confirmada",
+      "event": "trocar_linha",
+      "to": "inicio",
+      "source": "flow",
+      "clearData": true
+    },
+    {
+      "from": "pagamento_pendente",
+      "event": "trocar_linha",
+      "to": "inicio",
+      "source": "flow",
+      "clearData": true
+    },
+    {
+      "from": "pagamento_verificado",
+      "event": "trocar_linha",
+      "to": "inicio",
+      "source": "flow",
+      "clearData": true
+    },
+    {
+      "from": "aguardando_reautorizacao_pagamento",
+      "event": "trocar_linha",
+      "to": "inicio",
+      "source": "flow",
+      "clearData": true
+    },
+    {
+      "from": "autorizado",
+      "event": "sessao_expirada",
+      "to": "inicio",
+      "source": "system",
+      "clearData": true
+    },
+    {
+      "from": "aguardando_recarga",
+      "event": "sessao_expirada",
+      "to": "inicio",
+      "source": "system",
+      "clearData": true
+    },
+    {
+      "from": "recarga_confirmada",
+      "event": "sessao_expirada",
+      "to": "inicio",
+      "source": "system",
+      "clearData": true
+    },
+    {
+      "from": "pagamento_pendente",
+      "event": "sessao_expirada",
+      "to": "aguardando_reautorizacao_pagamento",
+      "source": "system"
+    },
+    {
+      "from": "pagamento_verificado",
+      "event": "sessao_expirada",
+      "to": "aguardando_reautorizacao_pagamento",
+      "source": "system"
+    }
+  ],
+  "inputEvents": [
+    {
+      "state": "aguardando_autorizacao",
+      "event": "confirmar_linha",
+      "equals": [
+        "sim",
+        "sim, por favor",
+        "sim por favor",
+        "confirmo",
+        "autorizo",
+        "pode",
+        "pode sim",
+        "pode consultar",
+        "pode prosseguir",
+        "sim, autorizo",
+        "sim autorizo",
+        "sim, confirmo",
+        "sim confirmo"
+      ]
+    },
+    {
+      "state": "aguardando_autorizacao",
+      "event": "recusar_linha",
+      "equals": [
+        "não",
+        "nao",
+        "não autorizo",
+        "nao autorizo",
+        "cancelar",
+        "cancelo",
+        "não, obrigado",
+        "nao, obrigado"
+      ]
+    },
+    {
+      "state": "aguardando_recarga",
+      "event": "confirmar_recarga",
+      "equals": [
+        "sim",
+        "sim, por favor",
+        "sim por favor",
+        "confirmo",
+        "autorizo",
+        "pode",
+        "pode sim",
+        "pode consultar",
+        "pode prosseguir",
+        "sim, autorizo",
+        "sim autorizo",
+        "sim, confirmo",
+        "sim confirmo"
+      ]
+    },
+    {
+      "state": "aguardando_recarga",
+      "event": "recusar_recarga",
+      "equals": [
+        "não",
+        "nao",
+        "não autorizo",
+        "nao autorizo",
+        "cancelar",
+        "cancelo",
+        "não, obrigado",
+        "nao, obrigado"
+      ]
+    },
+    {
+      "state": "aguardando_reautorizacao_pagamento",
+      "event": "confirmar_reautorizacao",
+      "equals": [
+        "sim",
+        "sim, por favor",
+        "sim por favor",
+        "confirmo",
+        "autorizo",
+        "pode",
+        "pode sim",
+        "pode consultar",
+        "pode prosseguir",
+        "sim, autorizo",
+        "sim autorizo",
+        "sim, confirmo",
+        "sim confirmo"
+      ]
+    },
+    {
+      "state": "aguardando_autorizacao",
+      "event": "trocar_linha",
+      "equals": [
+        "trocar linha",
+        "trocar de linha",
+        "quero trocar de linha"
+      ]
+    },
+    {
+      "state": "autorizado",
+      "event": "trocar_linha",
+      "equals": [
+        "trocar linha",
+        "trocar de linha",
+        "quero trocar de linha"
+      ]
+    },
+    {
+      "state": "aguardando_recarga",
+      "event": "trocar_linha",
+      "equals": [
+        "trocar linha",
+        "trocar de linha",
+        "quero trocar de linha"
+      ]
+    },
+    {
+      "state": "recarga_confirmada",
+      "event": "trocar_linha",
+      "equals": [
+        "trocar linha",
+        "trocar de linha",
+        "quero trocar de linha"
+      ]
+    },
+    {
+      "state": "pagamento_pendente",
+      "event": "trocar_linha",
+      "equals": [
+        "trocar linha",
+        "trocar de linha",
+        "quero trocar de linha"
+      ]
+    },
+    {
+      "state": "pagamento_verificado",
+      "event": "trocar_linha",
+      "equals": [
+        "trocar linha",
+        "trocar de linha",
+        "quero trocar de linha"
+      ]
+    },
+    {
+      "state": "aguardando_reautorizacao_pagamento",
+      "event": "trocar_linha",
+      "equals": [
+        "trocar linha",
+        "trocar de linha",
+        "quero trocar de linha"
+      ]
+    }
+  ],
+  "allowedTools": {
+    "inicio": [
+      "customer_profile",
+      "local_d736ad451eddac58",
+      "local_5a5b193c8dfab372",
+      "search_prepaid_knowledge",
+      "list_recharge_options"
+    ],
+    "aguardando_autorizacao": [
+      "customer_profile",
+      "local_d736ad451eddac58",
+      "local_5a5b193c8dfab372",
+      "search_prepaid_knowledge",
+      "list_recharge_options"
+    ],
+    "autorizado": [
+      "customer_profile",
+      "local_d736ad451eddac58",
+      "local_5a5b193c8dfab372",
+      "search_prepaid_knowledge",
+      "list_recharge_options",
+      "start_line_session",
+      "get_prepaid_balance"
+    ],
+    "aguardando_recarga": [
+      "customer_profile",
+      "local_d736ad451eddac58",
+      "local_5a5b193c8dfab372",
+      "search_prepaid_knowledge",
+      "list_recharge_options",
+      "start_line_session",
+      "get_prepaid_balance"
+    ],
+    "recarga_confirmada": [
+      "customer_profile",
+      "local_d736ad451eddac58",
+      "local_5a5b193c8dfab372",
+      "search_prepaid_knowledge",
+      "list_recharge_options",
+      "start_line_session",
+      "get_prepaid_balance",
+      "create_recharge_payment"
+    ],
+    "pagamento_pendente": [
+      "customer_profile",
+      "local_d736ad451eddac58",
+      "local_5a5b193c8dfab372",
+      "search_prepaid_knowledge",
+      "list_recharge_options",
+      "start_line_session",
+      "get_prepaid_balance",
+      "get_recharge_status"
+    ],
+    "pagamento_verificado": [
+      "customer_profile",
+      "local_d736ad451eddac58",
+      "local_5a5b193c8dfab372",
+      "search_prepaid_knowledge",
+      "list_recharge_options",
+      "start_line_session",
+      "get_prepaid_balance",
+      "get_recharge_status",
+      "confirm_recharge_payment"
+    ],
+    "aguardando_reautorizacao_pagamento": [
+      "customer_profile",
+      "local_d736ad451eddac58",
+      "local_5a5b193c8dfab372",
+      "search_prepaid_knowledge",
+      "list_recharge_options"
+    ]
+  },
+  "expirations": [
+    {
+      "state": "autorizado",
+      "path": "tool.expires_at",
+      "event": "sessao_expirada"
+    },
+    {
+      "state": "aguardando_recarga",
+      "path": "tool.expires_at",
+      "event": "sessao_expirada"
+    },
+    {
+      "state": "recarga_confirmada",
+      "path": "tool.expires_at",
+      "event": "sessao_expirada"
+    },
+    {
+      "state": "pagamento_pendente",
+      "path": "tool.expires_at",
+      "event": "sessao_expirada"
+    },
+    {
+      "state": "pagamento_verificado",
+      "path": "tool.expires_at",
+      "event": "sessao_expirada"
+    }
+  ],
+  "toolConstraints": {
+    "start_line_session": {
+      "phone": "agent.phone"
+    },
+    "get_prepaid_balance": {
+      "phone": "agent.phone",
+      "session_id": "tool.session_id"
+    },
+    "create_recharge_payment": {
+      "phone": "agent.phone",
+      "session_id": "tool.session_id",
+      "value_brl": "agent.value_brl",
+      "payment_method": "agent.payment_method",
+      "idempotency_key": "agent.idempotency_key"
+    },
+    "get_recharge_status": {
+      "session_id": "tool.session_id",
+      "transaction_id": "tool.transaction_id"
+    },
+    "confirm_recharge_payment": {
+      "session_id": "tool.session_id",
+      "transaction_id": "tool.transaction_id"
+    }
+  },
+  "toolEvents": [
+    {
+      "tool": "start_line_session",
+      "state": "autorizado",
+      "event": "registrar_sessao",
+      "fields": {
+        "session_id": "result.session_id",
+        "expires_at": "result.expires_at"
+      }
+    },
+    {
+      "tool": "start_line_session",
+      "state": "aguardando_recarga",
+      "event": "registrar_sessao",
+      "fields": {
+        "session_id": "result.session_id",
+        "expires_at": "result.expires_at"
+      }
+    },
+    {
+      "tool": "start_line_session",
+      "state": "recarga_confirmada",
+      "event": "registrar_sessao",
+      "fields": {
+        "session_id": "result.session_id",
+        "expires_at": "result.expires_at"
+      }
+    },
+    {
+      "tool": "start_line_session",
+      "state": "pagamento_pendente",
+      "event": "registrar_sessao",
+      "fields": {
+        "session_id": "result.session_id",
+        "expires_at": "result.expires_at"
+      }
+    },
+    {
+      "tool": "start_line_session",
+      "state": "pagamento_verificado",
+      "event": "registrar_sessao",
+      "fields": {
+        "session_id": "result.session_id",
+        "expires_at": "result.expires_at"
+      }
+    },
+    {
+      "tool": "create_recharge_payment",
+      "state": "recarga_confirmada",
+      "event": "pagamento_criado",
+      "fields": {
+        "transaction_id": "result.transaction_id",
+        "status": "result.status",
+        "protocol": "result.protocol"
+      },
+      "optionalFields": {
+        "pix_copy_paste": "result.pix_copy_paste",
+        "payment_url": "result.payment_url",
+        "payment_expires_at": "result.expires_at"
+      }
+    }
+  ],
+  "responseChecks": [
+    {
+      "state": "autorizado",
+      "pattern": "(?:encaminhando|enviando|processando|preparando).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:posso|confirma|confirmar|autoriza).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:recarga|solicita|pix|cart[aã]o).{0,160}(?:confirma|confirmar|autoriza)|(?:recarga|solicita).{0,160}(?:criada|solicitada|conclu[ií]da|sucesso|gerada)",
+      "hint": "A resposta não corresponde ao estado. Delegue ao especialista; só peça confirmação após registrar o resumo, e só afirme criação após o retorno da ferramenta."
+    },
+    {
+      "state": "recarga_confirmada",
+      "pattern": "(?:encaminhando|enviando|processando|preparando).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:posso|confirma|confirmar|autoriza).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:recarga|solicita|pix|cart[aã]o).{0,160}(?:confirma|confirmar|autoriza)|(?:recarga|solicita).{0,160}(?:criada|solicitada|conclu[ií]da|sucesso|gerada)",
+      "hint": "A resposta não corresponde ao estado. Delegue ao especialista; só peça confirmação após registrar o resumo, e só afirme criação após o retorno da ferramenta."
+    }
+  ],
+  "responseTemplates": [
+    {
+      "event": "solicitar_autorizacao",
+      "match": {},
+      "template": "Para seguir com essa linha, você confirma que está autorizado a usá-la?"
+    },
+    {
+      "event": "solicitar_recarga",
+      "match": {},
+      "template": "Confirma a criação da recarga de R$ {{agent.value_brl}} por {{agent.payment_method}} para {{agent.phone_masked}}?"
+    },
+    {
+      "event": "pagamento_criado",
+      "match": {
+        "agent.payment_method": "PIX"
+      },
+      "template": "Solicitação de recarga de R$ {{agent.value_brl}} para {{agent.phone_masked}} criada. Pagamento por Pix pendente.\n\nPix copia e cola: {{tool.pix_copy_paste}}\nValidade (UTC): {{tool.payment_expires_at}}\nProtocolo: {{tool.protocol}}"
+    },
+    {
+      "event": "pagamento_criado",
+      "match": {
+        "agent.payment_method": "CARD"
+      },
+      "template": "Solicitação de recarga de R$ {{agent.value_brl}} para {{agent.phone_masked}} criada. Pagamento por cartão pendente.\n\nCheckout: {{tool.payment_url}}\nValidade (UTC): {{tool.payment_expires_at}}\nProtocolo: {{tool.protocol}}"
+    }
+  ]
+}

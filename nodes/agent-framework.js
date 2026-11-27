@@ -22,6 +22,7 @@ module.exports = function (RED) {
     for (const key of ['piiInput', 'piiOutput', 'moderationInput', 'moderationOutput']) this[key + 'Action'] = config[key + 'Action'] || (config[key] === false ? 'allow' : 'block');
     this.piiToolAction = config.piiToolAction || '';
     this.guardrailModel = config.guardrailModel === '_ADD_' ? '' : (config.guardrailModel || '');
+    this.guardrailReasoningEffort = config.guardrailReasoningEffort || '';
     this.businessPrompt = config.businessPrompt || '';
   }
   function Memory(config) {
@@ -48,7 +49,7 @@ module.exports = function (RED) {
       msg.payload = result.text;
       return { done: true, usage: result.usage, wholeTextMasked: result.wholeTextMasked === true };
     };
-    node.runAgent = async function (msg, extraTools = [], context = '', precheck = null, parentSignal, trace = () => {}) {
+    node.runAgent = async function (msg, extraTools = [], context = '', precheck = null, parentSignal, trace = () => {}, responseOverride = null, responseFeedback = null) {
         const prompt = RED.nodes.getNode(config.prompt);
         const model = RED.nodes.getNode(config.model);
         const guardrails = RED.nodes.getNode(config.guardrails);
@@ -79,7 +80,18 @@ module.exports = function (RED) {
           result = await execute({ input: msg.payload, variables: { msg }, prompt,
             model: { endpoint: model.endpoint, name: model.modelName, timeoutMs: model.timeoutMs, apiKey: model.credentials?.apiKey }, guardrails, guardrailModel,
             inputGuardrailDone: precheck?.done === true, precheckUsage: precheck?.usage,
-            history, tools, context, parentSignal, trace, maxIterations: Math.min(20, Math.max(1, Number(config.maxIterations) || 4)) });
+            history, tools, context, parentSignal, trace, outputFeedback: responseFeedback, maxIterations: Math.min(20, Math.max(1, Number(config.maxIterations) || 4)) });
+          if (responseOverride) {
+            const text = responseOverride();
+            if (text !== null) {
+              if (guardrails.maxOutputLength > 0 && text.length > guardrails.maxOutputLength) throw new GuardrailError('Guardrail: saída excede o tamanho permitido');
+              if ((guardrails.blockedWords || []).some(word => text.toLocaleLowerCase().includes(word.toLocaleLowerCase()))) throw new GuardrailError('Guardrail bloqueou saída por termo configurado');
+              const guarded = await evaluateGuardrails({ text, stage: 'output', config: guardrails, model: guardrailModel, signal: parentSignal });
+              result.output = guarded.text;
+              result.history[result.history.length - 1].content = guarded.text;
+              trace('state.response', 'completed', {});
+            }
+          }
           if (key) {
             const historyToSave = result.history.slice(-memory.maxMessages);
             if (pool) await persistentMemory.save(pool, node.id, session, historyToSave, revision);
@@ -100,6 +112,11 @@ module.exports = function (RED) {
         send(msg);
         if (done) done();
       } catch (err) {
+        if (err instanceof GuardrailError) {
+          const stage = ['input', 'output', 'rag', 'tool_arguments', 'tool_result'].includes(err.guardrailStage) ? err.guardrailStage : 'unknown';
+          const agentId = /^[A-Za-z0-9_-]{1,200}$/.test(err.guardrailAgent || '') ? err.guardrailAgent : 'unknown';
+          node.warn(`Guardrails: código ${err.code}, etapa ${stage}, agente ${agentId}`);
+        }
         sanitizeGuardrailError(msg, err);
         if (!(err instanceof GuardrailError) && msg.req && msg.res && !(msg.statusCode >= 400)) {
           msg.statusCode = 500; msg.payload = { error: 'agent_error' };
