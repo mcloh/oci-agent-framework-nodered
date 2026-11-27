@@ -116,3 +116,11 @@ test('a pergunta de confirmação é produzida a partir do resumo registrado',()
  const output=responseForEvent(config,s,'solicitar_recarga');
  assert.match(output,/Confirma/);assert.match(output,/15/);assert.match(output,/PIX/);assert.match(output,/1001/);
 });
+
+test('permite oferecer ajuda com recarga após informar saldo',()=>{
+ const {responseFeedback}=require('../lib/agent-state-machine');
+ const state={status:'autorizado',data:{}};
+ assert.equal(responseFeedback(config,state,'Posso ajudar com mais alguma coisa, como fazer uma recarga ou consultar detalhes?'),null);
+ assert.ok(responseFeedback(config,state,'Posso criar a solicitação de R$ 15 por Pix?'));
+ assert.ok(responseFeedback(config,state,'Confirma a recarga de R$ 15 por Pix?'));
+});

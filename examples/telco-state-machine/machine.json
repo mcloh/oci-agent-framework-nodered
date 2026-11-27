@@ -581,12 +581,12 @@
   "responseChecks": [
     {
       "state": "autorizado",
-      "pattern": "(?:encaminhando|enviando|processando|preparando).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:posso|confirma|confirmar|autoriza).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:recarga|solicita|pix|cart[aã]o).{0,160}(?:confirma|confirmar|autoriza)|(?:recarga|solicita).{0,160}(?:criada|solicitada|conclu[ií]da|sucesso|gerada)",
+      "pattern": "(?:encaminhando|enviando|processando|preparando).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:posso\\s+(?:criar|gerar|enviar|efetuar|solicitar)|confirma|confirmar|autoriza).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:recarga|solicita|pix|cart[aã]o).{0,160}(?:confirma|confirmar|autoriza)|(?:recarga|solicita).{0,160}(?:criada|solicitada|conclu[ií]da|sucesso|gerada)",
       "hint": "A resposta não corresponde ao estado. Delegue ao especialista; só peça confirmação após registrar o resumo, e só afirme criação após o retorno da ferramenta."
     },
     {
       "state": "recarga_confirmada",
-      "pattern": "(?:encaminhando|enviando|processando|preparando).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:posso|confirma|confirmar|autoriza).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:recarga|solicita|pix|cart[aã]o).{0,160}(?:confirma|confirmar|autoriza)|(?:recarga|solicita).{0,160}(?:criada|solicitada|conclu[ií]da|sucesso|gerada)",
+      "pattern": "(?:encaminhando|enviando|processando|preparando).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:posso\\s+(?:criar|gerar|enviar|efetuar|solicitar)|confirma|confirmar|autoriza).{0,160}(?:recarga|solicita|pix|cart[aã]o)|(?:recarga|solicita|pix|cart[aã]o).{0,160}(?:confirma|confirmar|autoriza)|(?:recarga|solicita).{0,160}(?:criada|solicitada|conclu[ií]da|sucesso|gerada)",
       "hint": "A resposta não corresponde ao estado. Delegue ao especialista; só peça confirmação após registrar o resumo, e só afirme criação após o retorno da ferramenta."
     }
   ],
