@@ -32,6 +32,8 @@ flowchart LR
     A --> T[Ferramenta HTTP opcional]
     G --> GM[LLM avaliador]
     A --> OUT[Resposta Node-RED]
+    OUT -. opcional .-> LOG[Oracle agent logs]
+    LOG --> LOGDB[(Oracle: logs JSON)]
     ING[RAG ingest] --> REST
 ```
 

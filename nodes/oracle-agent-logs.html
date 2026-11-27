@@ -1,0 +1,20 @@
+<script type="text/javascript">
+RED.nodes.registerType('oracle-db-config',{category:'config',defaults:{name:{value:''},user:{value:'',required:true},connectString:{value:'',required:true},walletDir:{value:'',required:true}},credentials:{password:{type:'password'},walletPassword:{type:'password'}},label:function(){return this.name||this.user||'Oracle Database';}});
+RED.nodes.registerType('oracle-agent-logs',{category:'AI',color:'#e7c9a9',defaults:{name:{value:''},connection:{value:'',type:'oracle-db-config',required:true},operation:{value:'save',required:true}},inputs:1,outputs:1,icon:'font-awesome/fa-database',label:function(){return this.name||(this.operation==='query'?'Oracle logs: consulta':'Oracle logs: gravação');}});
+</script>
+<script type="text/html" data-template-name="oracle-db-config">
+ <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
+ <div class="form-row"><label for="node-config-input-user">Usuário</label><input id="node-config-input-user" type="text"></div>
+ <div class="form-row"><label for="node-config-input-password">Senha</label><input id="node-config-input-password" type="password"></div>
+ <div class="form-row"><label for="node-config-input-connectString">Alias TNS</label><input id="node-config-input-connectString" type="text"></div>
+ <div class="form-row"><label for="node-config-input-walletDir">Pasta da wallet</label><input id="node-config-input-walletDir" type="text" placeholder="/data/secrets/oracle-wallet"></div>
+ <div class="form-row"><label for="node-config-input-walletPassword">Senha da wallet</label><input id="node-config-input-walletPassword" type="password"></div>
+ <div class="form-tips">Usa conexão Oracle Thin com mTLS e pool compartilhado. Os arquivos da wallet devem estar acessíveis ao processo Node-RED.</div>
+</script>
+<script type="text/html" data-template-name="oracle-agent-logs">
+ <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+ <div class="form-row"><label for="node-input-connection">Oracle Database</label><input id="node-input-connection" type="text"></div>
+ <div class="form-row"><label for="node-input-operation">Operação</label><select id="node-input-operation"><option value="save">Gravar msg.agentLog</option><option value="query">Consultar logs</option></select></div>
+ <div class="form-tips">Consulta: use msg.logQuery com from, to, agentId, sessionId, status, traceId, client, project e limit. O resultado fica em msg.agentLogStore.</div>
+</script>
+<script type="text/html" data-help-name="oracle-agent-logs"><p>Grava os eventos de <code>msg.agentLog</code> como um documento JSON por execução, ou consulta a função Oracle <code>GET_AGENT_LOGS</code>. Não altera <code>msg.payload</code>.</p><p>Para consulta, informe filtros opcionais em <code>msg.logQuery</code>. Resultados em <code>msg.agentLogStore.documents</code>. A sessão é armazenada como hash; o filtro recebe o identificador original.</p></script>

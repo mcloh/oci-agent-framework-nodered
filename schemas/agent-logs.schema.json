@@ -1,0 +1,248 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:node-red-agent-framework:agent-logs:v1",
+  "title": "Agent execution log",
+  "type": "object",
+  "required": [
+    "_id",
+    "schemaVersion",
+    "traceId",
+    "startedAt",
+    "status",
+    "events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "traceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "messageId": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "sessionHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source": {
+      "enum": [
+        "http",
+        "a2a",
+        "mcp",
+        "node-red"
+      ]
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "endedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "error",
+        "blocked",
+        "unknown"
+      ]
+    },
+    "agent": {
+      "$ref": "#/definitions/agent"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/definitions/event"
+      }
+    },
+    "usage": {
+      "$ref": "#/definitions/usage"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "client": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "project": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "environment": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    }
+  },
+  "definitions": {
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "templateId": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prompt_tokens": {
+          "type": "number",
+          "minimum": 0
+        },
+        "completion_tokens": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_tokens": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timestamp",
+        "runId",
+        "event",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "parentRunId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "agent": {
+          "$ref": "#/definitions/agent"
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "nodeId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "tool": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "tools": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "mode": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "durationMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "iteration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxIterations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "httpStatus": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "documents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "messages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "masked": {
+          "type": "boolean"
+        },
+        "wholeTextMasked": {
+          "type": "boolean"
+        },
+        "usage": {
+          "$ref": "#/definitions/usage"
+        }
+      }
+    }
+  }
+}
