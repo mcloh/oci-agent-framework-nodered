@@ -3,6 +3,7 @@
 const { execute, validateInput } = require('../lib/agent');
 const { evaluateGuardrails, GuardrailError, sanitizeGuardrailError } = require('../lib/guardrails');
 const { orchestrate } = require('../lib/orchestrator');
+const persistentMemory = require('../lib/oracle-agent-memory');
 const { lookup: lookupA2A } = require('../lib/a2a-flow');
 
 module.exports = function (RED) {
@@ -30,7 +31,9 @@ module.exports = function (RED) {
   }
   function Memory(config) {
     RED.nodes.createNode(this, config);
-    this.maxMessages = Math.max(2, Number(config.maxMessages) || 20);
+    this.maxMessages = Math.max(2, Math.floor((Number(config.maxMessages) || 20) / 2) * 2);
+    this.storage = config.storage || 'volatile';
+    this.connection = config.connection || '';
   }
   function Agent(config) {
     RED.nodes.createNode(this, config);
@@ -80,13 +83,27 @@ module.exports = function (RED) {
           }
           tools.push(...extraTools);
           if (new Set(tools.map(t => t.name)).size !== tools.length) throw new Error('Nomes de ferramentas duplicados');
-          const history = key ? node.context().get(key) || [] : [];
+          let revision = 0, pool;
+          let history = key ? node.context().get(key) || [] : [];
+          if (key && memory.storage === 'oracle') {
+            const connection = RED.nodes.getNode(memory.connection);
+            if (!connection || typeof connection.getPool !== 'function') throw new Error('Conexão Oracle da memória não configurada');
+            if (!node.id) throw new Error('Identificador do agente não disponível');
+            pool = await connection.getPool();
+            const loaded = await persistentMemory.load(pool, node.id, session);
+            history = loaded.history.slice(-memory.maxMessages); revision = loaded.revision;
+          } else if (key && (memory.storage || 'volatile') !== 'volatile') throw new Error('Armazenamento de memória inválido');
           trace('memory', key ? 'loaded' : 'disabled', { messages: history.length });
           result = await execute({ input: msg.payload, variables: { msg }, prompt,
             model: { endpoint: model.endpoint, name: model.modelName, timeoutMs: model.timeoutMs, apiKey: model.credentials?.apiKey }, guardrails, guardrailModel,
             inputGuardrailDone: precheck?.done === true, precheckUsage: precheck?.usage,
             history, tools, context, parentSignal, trace, maxIterations: Math.min(20, Math.max(1, Number(config.maxIterations) || 4)) });
-          if (key) { node.context().set(key, result.history.slice(-memory.maxMessages)); trace('memory', 'saved', { messages: Math.min(result.history.length, memory.maxMessages) }); }
+          if (key) {
+            const historyToSave = result.history.slice(-memory.maxMessages);
+            if (pool) await persistentMemory.save(pool, node.id, session, historyToSave, revision);
+            else node.context().set(key, historyToSave);
+            trace('memory', 'saved', { messages: historyToSave.length });
+          }
         } finally { if (key) activeSessions.delete(key); }
         msg.payload = result.output;
         msg.agent = { usage: result.usage, guardrailsUsage: result.guardrailUsage };

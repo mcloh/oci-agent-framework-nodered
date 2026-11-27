@@ -36,7 +36,7 @@ O MCP aceita HTTPS Streamable HTTP e, opcionalmente, Bearer token. Especifique u
 
 No **RAG search**, informe uma descrição opcional e objetiva do conteúdo e do escopo da fonte. O harness envia essa descrição junto aos trechos recuperados; não há consulta ou chamada ao modelo adicional. A busca continua automática, e `msg.rag.documents` mantém os mesmos resultados.
 
-O limite de mensagens da memória é por sessão. Não há TTL nem limite de sessões; planeje retenção e proteção do context store. Os logs de debug do Node-RED podem conter mensagens e dados recuperados, dependendo do fluxo. Configure controles de acesso, retenção, monitoramento e recursos externos conforme a implantação.
+O limite de mensagens da memória é por sessão. Não há TTL nem limite de sessões; planeje retenção e proteção do context store ou da tabela Oracle, conforme a opção selecionada. Veja [Memória no Oracle](oracle-agent-memory.md). Os logs de debug do Node-RED podem conter mensagens e dados recuperados, dependendo do fluxo. Configure controles de acesso, retenção, monitoramento e recursos externos conforme a implantação.
 
 ## Servidor MCP local e ferramentas
 
@@ -66,7 +66,7 @@ Para publicar um agente, conecte **A2A in → AI agent → A2A out** e um **Catc
 
 O servidor usa o SDK oficial A2A e suporta JSON-RPC 0.3 e 1.0, HTTP+JSON 1.0 em `<URL pública>/rest`, Agent Card, operações de tarefas, cancelamento e SSE para eventos de tarefa. As notificações push são habilitadas ao configurar uma lista de URLs HTTPS exatas permitidas; redirecionamentos são recusados. O fluxo recebe `msg.payload` com texto, `msg.a2a` com mensagem e identificadores e deve preservar `msg._a2a` até o A2A out. A resposta textual em `msg.payload` é entregue como artefato. Para conteúdo não textual, o fluxo recebe as partes serializadas e pode processá-las por nodes apropriados; o AI agent do framework é textual.
 
-O `contextId` A2A é convertido em um identificador interno de sessão por endpoint, permitindo continuidade no Agent com memória configurada. O token é compartilhado pelos clientes do endpoint e não identifica usuários individualmente. As tarefas e sessões em memória são perdidas no reinício; para isolamento, persistência, auditoria e limites de uso em produção, configure serviços e controles externos apropriados. O streaming comunica eventos de tarefa e o artefato final; não transmite tokens incrementais do modelo. O A2A out descarta respostas para tarefas canceladas ou expiradas.
+O `contextId` A2A é convertido em um identificador interno de sessão por endpoint, permitindo continuidade no Agent com memória configurada. O token é compartilhado pelos clientes do endpoint e não identifica usuários individualmente. As tarefas A2A em memória são perdidas no reinício. O histórico conversacional pode ser persistido no Oracle; configure controles de isolamento, auditoria e limites de uso apropriados. O streaming comunica eventos de tarefa e o artefato final; não transmite tokens incrementais do modelo. O A2A out descarta respostas para tarefas canceladas ou expiradas.
 
 ## Referências visuais no editor
 

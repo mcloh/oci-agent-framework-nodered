@@ -27,7 +27,7 @@ flowchart LR
     REMOTE --> A2A[Serviços A2A externos]
     A --> P[Prompt]
     A --> M[Modelo Chat Completions]
-    A --> MEM[Memória no context store]
+    A --> MEM[Memória: context store ou Oracle]
     A --> G[Guardrails de entrada e saída]
     A --> T[Ferramenta HTTP opcional]
     G --> GM[LLM avaliador]
@@ -50,7 +50,7 @@ O Agent seleciona diretamente Agents locais e Remote agents; os componentes sele
 
 ## Estado e limites
 
-A memória pertence ao node Agent e é separada por identificador de sessão. O context store padrão do Node-RED é volátil; persistência depende da configuração do runtime. O número de mensagens é limitado, mas não há TTL, política de exclusão nem limite global de sessões implementados pelo framework. Chamadas simultâneas à mesma sessão são recusadas no mesmo node de agente.
+A memória pertence ao node Agent e é separada por identificador de sessão. O armazenamento pode usar o context store do Node-RED ou o schema Oracle `AGENT_MEMORY`. O context store padrão do Node-RED é volátil. No Oracle, a chave combina o ID do agente com o hash da sessão, e uma revisão detecta conflitos de atualização. O número de mensagens é limitado, mas não há TTL, política de exclusão nem limite global de sessões implementados pelo framework. Chamadas simultâneas à mesma sessão são recusadas no mesmo node de agente. Veja [Memória no Oracle](oracle-agent-memory.md).
 
 A entrada A2A expõe JSON-RPC 0.3 e 1.0 e HTTP+JSON 1.0, Agent Card, eventos SSE e tarefas gerenciadas em memória. A saída A2A devolve a resposta do fluxo ao cliente. A delegação A2A remota suporta JSON-RPC 0.3 por `message/send`, com acompanhamento limitado por `tasks/get` e resposta textual concluída. Não suporta descoberta automática de Agent Card, streaming, arquivos, OAuth interativo ou retomada de `input-required`. A implementação limita ciclos e profundidade de delegação local; serviços remotos podem ter suas próprias cadeias e continuar uma tarefa após timeout.
 
