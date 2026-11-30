@@ -66,3 +66,7 @@ Os testes usam dublês e servidores MCP e A2A locais; não precisam de credencia
 Nenhuma licença de código aberto foi definida para este repositório. Todos os direitos permanecem reservados até indicação de uma licença pelo titular.
 
 O [painel de observabilidade](docs/oracle-agent-logs.md#painel-de-observabilidade) oferece uma página única para consultar e inspecionar traces armazenados no Oracle.
+
+## Console Agenteze
+
+Integração com a Console Agenteze (traces autenticados, tokens de execução em MCP/RAG, manifesto de versão): [docs/agenteze-console.md](docs/agenteze-console.md).

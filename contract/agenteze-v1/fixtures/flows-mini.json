@@ -1,0 +1,20 @@
+[
+  {"id": "t1", "type": "tab", "label": "Telco", "disabled": false, "info": ""},
+  {"id": "h1", "type": "http in", "z": "t1", "name": "", "url": "/agente", "method": "post", "x": 120, "y": 80, "wires": [["s1i"]]},
+  {"id": "s1i", "type": "subflow:sf1", "z": "t1", "name": "Agente", "x": 320, "y": 80, "wires": [["r1o"]]},
+  {"id": "r1o", "type": "http response", "z": "t1", "name": "", "statusCode": "", "headers": {}, "x": 520, "y": 80, "wires": []},
+  {"id": "sf1", "type": "subflow", "name": "Agente Telco", "info": "Atendimento pré-pago", "in": [{"x": 40, "y": 60, "wires": [{"id": "a1"}]}], "out": [{"x": 600, "y": 60, "wires": [{"id": "a1", "port": 0}]}], "env": [{"name": "LIMITE", "type": "num", "value": "5"}]},
+  {"id": "a1", "type": "ai-agent", "z": "sf1", "name": "Orquestrador", "model": "m1", "prompt": "p1", "servers": "[\"mcp1\",\"mcp2\"]", "a2aAgents": "[\"a2\"]", "rag": "rs1", "maxIterations": 6, "temperature": 0.2, "x": 200, "y": 60, "wires": [[]]},
+  {"id": "a2", "type": "ai-agent", "z": "sf1", "name": "Especialista Pré", "model": "m2", "prompt": "p1", "servers": "[]", "a2aAgents": "[]", "maxIterations": 4.0, "x": 200, "y": 140, "wires": [[]]},
+  {"id": "p1", "type": "agent-prompt", "z": "sf1", "name": "Prompt", "system": "Você é o atendente Telco.\nResponda em pt-BR."},
+  {"id": "rs1", "type": "agent-rag-search", "z": "sf1", "name": "RAG Pré", "rag": "rag1", "limit": 5, "x": 400, "y": 140, "wires": [[]]},
+  {"id": "mcp2", "type": "mcp-server", "z": "sf1", "name": "MCP Recarga", "endpoint": "https://mcp.example.test/mcp", "allowedTools": "list_recharge_options", "credentials": {"token": "nunca-no-manifesto"}},
+  {"id": "m1", "type": "agent-model", "name": "Modelo 120B", "endpoint": "https://models.example.test/v1/chat/completions", "modelName": "openai.gpt-oss-120b", "timeoutMs": 90000},
+  {"id": "m2", "type": "agent-model", "name": "Modelo 20B", "endpoint": "https://models.example.test/v1/chat/completions", "modelName": "openai.gpt-oss-20b", "timeoutMs": 90000},
+  {"id": "mcp1", "type": "mcp-server", "name": "MCP Supervisor", "endpoint": "https://mcp.example.test/mcp", "allowedTools": "customer_profile", "agenteze": "ap1", "upstream": "telco-supervisor"},
+  {"id": "ap1", "type": "agenteze-project", "name": "Agenteze Telco", "consoleUrl": "https://console.example.test"},
+  {"id": "rag1", "type": "agent-rag-config", "name": "RAG", "baseUrl": "https://rag.example.test/v1/", "timeoutMs": 30000},
+  {"id": "t2", "type": "tab", "label": "Outro", "disabled": false, "info": ""},
+  {"id": "d1", "type": "debug", "z": "t2", "name": "", "active": true, "x": 100, "y": 40, "wires": []},
+  {"id": "m3", "type": "agent-model", "name": "Não usado", "endpoint": "https://models.example.test/v1/chat/completions", "modelName": "x", "timeoutMs": 1000}
+]

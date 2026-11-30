@@ -1,6 +1,6 @@
 {
   "name": "node-red-agent-framework",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Nodes Node-RED para composição low-code de agentes de IA",
   "license": "UNLICENSED",
   "engines": {
@@ -19,7 +19,8 @@
     "docs/",
     "examples/",
     "test/",
-    "README.md"
+    "README.md",
+    "contract/"
   ],
   "node-red": {
     "nodes": {
@@ -27,7 +28,8 @@
       "agent-rag": "nodes/agent-rag.js",
       "agent-mcp": "nodes/agent-mcp.js",
       "agent-a2a": "nodes/agent-a2a.js",
-      "oracle-agent-logs": "nodes/oracle-agent-logs.js"
+      "oracle-agent-logs": "nodes/oracle-agent-logs.js",
+      "agenteze": "nodes/agenteze.js"
     }
   },
   "dependencies": {

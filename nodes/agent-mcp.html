@@ -1,5 +1,5 @@
 <script type="text/javascript">
-RED.nodes.registerType('mcp-server',{category:'AI',paletteLabel:'Remote MCP server',color:'#c5c6e8',defaults:{name:{value:''},endpoint:{value:'',required:true},allowedTools:{value:'',required:true}},credentials:{token:{type:'password'}},inputs:1,outputs:1,icon:'font-awesome/fa-plug',label:function(){return this.name||'Remote MCP server';}});
+RED.nodes.registerType('mcp-server',{category:'AI',paletteLabel:'Remote MCP server',color:'#c5c6e8',defaults:{name:{value:''},endpoint:{value:'',required:true},allowedTools:{value:'',required:true},agenteze:{value:'',type:'agenteze-project',required:false},upstream:{value:'',validate:function(v){return !v||/^[a-z0-9][a-z0-9-]{0,62}$/.test(v);}}},credentials:{token:{type:'password'}},inputs:1,outputs:1,icon:'font-awesome/fa-plug',label:function(){return this.name||'Remote MCP server';}});
 RED.nodes.registerType('local-mcp-server',{category:'AI',paletteLabel:'Local MCP server',color:'#c5c6e8',defaults:{name:{value:''},tools:{value:'[]',required:true,validate:function(v){try{return Array.isArray(JSON.parse(v))&&JSON.parse(v).length>0;}catch(e){return false;}}},expose:{value:false},path:{value:'/mcp/agent'}},credentials:{token:{type:'password'}},inputs:0,outputs:0,icon:'font-awesome/fa-server',label:function(){return this.name||'Local MCP server';},oneditprepare:function(){
  const node=this,list=$('#local-mcp-tools');let selected=[];try{selected=JSON.parse(node.tools||'[]');if(!Array.isArray(selected))selected=[];}catch(e){}
  RED.nodes.eachNode(function(n){if(n.type==='mcp-tool')list.append($('<option>').val(n.id).text((n.name||n.toolName||'MCP tool')+' ('+n.id+')'));});list.val(selected);
@@ -12,6 +12,9 @@ RED.nodes.registerType('mcp-tool-response',{category:'AI',color:'#d6c8e8',defaul
  <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
  <div class="form-row"><label for="node-input-endpoint">Endpoint HTTPS</label><input id="node-input-endpoint" type="text"></div>
  <div class="form-row"><label for="node-input-token">Token Bearer</label><input id="node-input-token" type="password"></div>
+ <div class="form-row"><label for="node-input-agenteze">Projeto Agenteze</label><input id="node-input-agenteze" type="text"></div>
+ <div class="form-row"><label for="node-input-upstream">Destino na Console</label><input id="node-input-upstream" type="text" placeholder="chave do destino MCP"></div>
+ <div class="form-tips">Com projeto Agenteze e destino, a chamada passa pelo proxy MCP da Console com token de execução curto; endpoint e token Bearer acima são ignorados.</div>
  <div class="form-tips">O Agent descobre automaticamente as descrições e parâmetros das ferramentas permitidas.</div>
  <div class="form-row"><label for="node-input-allowedTools">Ferramentas</label><textarea id="node-input-allowedTools" rows="5" style="width:70%" placeholder="Nomes permitidos, um por linha"></textarea></div>
 </script>

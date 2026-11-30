@@ -1,5 +1,5 @@
 <script type="text/javascript">
-RED.nodes.registerType('agent-rag-config',{category:'config',defaults:{name:{value:''},baseUrl:{value:'',required:true},timeoutMs:{value:30000,required:true,validate:RED.validators.number()}},credentials:{apiKey:{type:'password'}},label:function(){return this.name||'serviço RAG';}});
+RED.nodes.registerType('agent-rag-config',{category:'config',defaults:{name:{value:''},baseUrl:{value:'',required:true},agenteze:{value:'',type:'agenteze-project',required:false},upstream:{value:'',validate:function(v){return !v||/^[a-z0-9][a-z0-9-]{0,62}$/.test(v);}},timeoutMs:{value:30000,required:true,validate:RED.validators.number()}},credentials:{apiKey:{type:'password'}},label:function(){return this.name||'serviço RAG';}});
 function ragInput(id, types) { $('#node-input-' + id).typedInput({typeField:'#node-input-' + id + 'Type',types:types}); }
 function commonDefaults() { return {name:{value:''},rag:{value:'',type:'agent-rag-config',required:true},client:{value:'client',required:true},clientType:{value:'msg'},project:{value:'project',required:true},projectType:{value:'msg'},text:{value:'payload',required:true},textType:{value:'msg'}}; }
 function setupInputs(names) { names.forEach(function(name){ ragInput(name,['msg','str']); }); }
@@ -10,6 +10,9 @@ RED.nodes.registerType('agent-rag-ingest',{category:'AI',color:'#b5d8d3',default
   <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
   <div class="form-row"><label for="node-config-input-baseUrl">URL base HTTPS</label><input id="node-config-input-baseUrl" type="text" placeholder="https://.../ords/ragagent/rag/v1/"></div>
   <div class="form-row"><label for="node-config-input-apiKey">Token</label><input id="node-config-input-apiKey" type="password"></div>
+  <div class="form-row"><label for="node-config-input-agenteze">Projeto Agenteze</label><input id="node-config-input-agenteze" type="text"></div>
+  <div class="form-row"><label for="node-config-input-upstream">Destino na Console</label><input id="node-config-input-upstream" type="text" placeholder="chave do destino RAG"></div>
+  <div class="form-tips">Com projeto Agenteze e destino, a consulta passa pelo proxy RAG da Console, que impõe cliente e projeto; o token acima deixa de ser usado.</div>
   <div class="form-row"><label for="node-config-input-timeoutMs">Timeout (ms)</label><input id="node-config-input-timeoutMs" type="number" min="1"></div>
 </script>
 <script type="text/html" data-template-name="agent-rag-search">

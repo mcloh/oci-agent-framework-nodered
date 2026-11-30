@@ -1,0 +1,16 @@
+<script type="text/javascript">
+RED.nodes.registerType('agenteze-project',{category:'config',defaults:{name:{value:''},consoleUrl:{value:'',required:true,validate:function(v){return /^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?\/?$/.test(v);}}},credentials:{token:{type:'password'}},label:function(){return this.name||'Projeto Agenteze';}});
+RED.nodes.registerType('agenteze-trace',{category:'AI',color:'#e7c9a9',defaults:{name:{value:''},project:{value:'',type:'agenteze-project',required:true}},inputs:1,outputs:1,icon:'font-awesome/fa-line-chart',label:function(){return this.name||'Agenteze trace';}});
+</script>
+<script type="text/html" data-template-name="agenteze-project">
+ <div class="form-row"><label for="node-config-input-name">Nome</label><input id="node-config-input-name" type="text"></div>
+ <div class="form-row"><label for="node-config-input-consoleUrl">Console</label><input id="node-config-input-consoleUrl" type="text" placeholder="https://console.agenteze.com.br"></div>
+ <div class="form-row"><label for="node-config-input-token">Credencial do runtime</label><input id="node-config-input-token" type="password"></div>
+ <div class="form-tips">Gere a credencial na Console (projeto → Runtime → Credenciais). Ela identifica o runtime; cliente e projeto vêm da Console.</div>
+</script>
+<script type="text/html" data-help-name="agenteze-project"><p>Vincula este runtime a um projeto da Console Agenteze (contrato v1). Usado pelos nodes Agenteze trace, Remote MCP server e serviço RAG para obter tokens de execução curtos e enviar traces.</p></script>
+<script type="text/html" data-template-name="agenteze-trace">
+ <div class="form-row"><label for="node-input-name">Nome</label><input id="node-input-name" type="text"></div>
+ <div class="form-row"><label for="node-input-project">Projeto Agenteze</label><input id="node-input-project" type="text"></div>
+</script>
+<script type="text/html" data-help-name="agenteze-trace"><p>Envia <code>msg.agentLog</code> à Console Agenteze como trace v1. O escopo é derivado da credencial do runtime; <code>msg.agentLogScope</code> é ignorado pela Console. O resultado fica em <code>msg.agentLogStore</code>.</p></script>

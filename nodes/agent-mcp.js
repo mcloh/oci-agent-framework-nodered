@@ -9,6 +9,8 @@ module.exports = function (RED) {
     RED.nodes.createNode(this, config);
     this.endpoint = config.endpoint;
     this.allowedTools = config.allowedTools || '';
+    this.agenteze = config.agenteze || '';
+    this.upstream = config.upstream || '';
     this.on('input', (msg, send, done) => { (send || this.send.bind(this))(msg); if (done) done(); });
   }
   function McpTool(config) {

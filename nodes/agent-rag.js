@@ -1,10 +1,14 @@
 'use strict';
+const { randomUUID } = require('node:crypto');
 const { callRag, scope } = require('../lib/rag-service');
+const { executionContext, executionToken } = require('../lib/agenteze');
 
 module.exports = function (RED) {
   function RagConfig(config) {
     RED.nodes.createNode(this, config);
     this.baseUrl = config.baseUrl;
+    this.agenteze = config.agenteze || '';
+    this.upstream = config.upstream || '';
     this.timeoutMs = Number(config.timeoutMs) > 0 ? Number(config.timeoutMs) : 30000;
   }
   function registerNode(type, operation) {
@@ -12,7 +16,7 @@ module.exports = function (RED) {
       RED.nodes.createNode(this, config);
       const node = this;
       if (operation === 'search') node.description = typeof config.description === 'string' ? config.description.trim().slice(0, 500) : '';
-      node.runRag = async (msg) => {
+      node.runRag = async (msg, execution) => {
           const settings = RED.nodes.getNode(config.rag);
           if (!settings) throw new Error('Configure o serviço RAG');
           const value = (key, fallback) => {
@@ -37,7 +41,15 @@ module.exports = function (RED) {
             if (title != null && typeof title !== 'string') throw new Error('O título deve ser texto');
             payload = { ...segment, source, title: title || null, content: text };
           }
-          const result = await callRag({ baseUrl: settings.baseUrl, apiKey: settings.credentials?.apiKey, operation, payload, timeoutMs: settings.timeoutMs });
+          let target = { baseUrl: settings.baseUrl, apiKey: settings.credentials?.apiKey };
+          if (settings.agenteze) {
+            const project = RED.nodes.getNode(settings.agenteze);
+            if (!project || project.type !== 'agenteze-project' || !settings.upstream) throw new Error('Configure projeto e destino Agenteze no serviço RAG');
+            const context = execution || executionContext({ runId: typeof msg._msgid === 'string' && /^[A-Za-z0-9_.:-]{1,128}$/.test(msg._msgid) ? msg._msgid : randomUUID(), agentKey: null });
+            const issued = await executionToken(project, context, { audience: 'rag:' + settings.upstream, node: node.id });
+            target = { baseUrl: issued.endpoint, bearer: issued.token };
+          }
+          const result = await callRag({ ...target, operation, payload, timeoutMs: settings.timeoutMs });
           if (operation === 'search' && !Array.isArray(result.results)) throw new Error('Resposta de busca RAG inválida');
           if (operation === 'ingest' && (!Number.isInteger(result.document_id) || !Number.isInteger(result.chunks))) throw new Error('Resposta de ingestão RAG inválida');
           msg.rag = operation === 'search' ? { documents: result.results } : result;

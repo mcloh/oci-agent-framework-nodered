@@ -1,0 +1,109 @@
+{
+ "_id": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+ "schemaVersion": 2,
+ "traceId": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+ "startedAt": "2026-11-30T12:00:00.000Z",
+ "endedAt": "2026-11-30T12:00:03.500Z",
+ "status": "completed",
+ "source": "http",
+ "agent": {
+  "id": "inst-a1",
+  "name": "Orquestrador",
+  "templateId": "a1"
+ },
+ "sessionHash": "4f2c1b0a9e8d7c6b5a49382716051f2e3d4c5b6a79881726354a5b6c7d8e9f00",
+ "scope": {
+  "client": "outro-cliente",
+  "project": "outro-projeto"
+ },
+ "usage": {
+  "prompt_tokens": 1500,
+  "completion_tokens": 300,
+  "total_tokens": 1800
+ },
+ "events": [
+  {
+   "id": "e1",
+   "timestamp": "2026-11-30T12:00:00.000Z",
+   "runId": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+   "agent": {
+    "id": "inst-a1",
+    "name": "Orquestrador",
+    "templateId": "a1"
+   },
+   "event": "harness",
+   "status": "started"
+  },
+  {
+   "id": "e2",
+   "timestamp": "2026-11-30T12:00:00.100Z",
+   "runId": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+   "event": "guardrails.input",
+   "status": "passed",
+   "durationMs": 400,
+   "masked": false,
+   "model": "openai.gpt-oss-20b",
+   "usage": {
+    "prompt_tokens": 300,
+    "completion_tokens": 50,
+    "total_tokens": 350
+   }
+  },
+  {
+   "id": "e3",
+   "timestamp": "2026-11-30T12:00:00.600Z",
+   "runId": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+   "event": "model",
+   "status": "started",
+   "iteration": 1,
+   "model": "openai.gpt-oss-120b"
+  },
+  {
+   "id": "e4",
+   "timestamp": "2026-11-30T12:00:02.000Z",
+   "runId": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+   "event": "model",
+   "status": "completed",
+   "iteration": 1,
+   "durationMs": 1400,
+   "usage": {
+    "prompt_tokens": 1000,
+    "completion_tokens": 200,
+    "total_tokens": 1200
+   }
+  },
+  {
+   "id": "e5",
+   "timestamp": "2026-11-30T12:00:02.100Z",
+   "runId": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+   "event": "tool.invoke",
+   "status": "completed",
+   "tool": "customer_profile",
+   "durationMs": 300
+  },
+  {
+   "id": "e6",
+   "timestamp": "2026-11-30T12:00:02.500Z",
+   "runId": "6f0c2d1e-1111-4a5b-9c2d-000000000002",
+   "parentRunId": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+   "event": "model",
+   "status": "completed",
+   "iteration": 1,
+   "model": "openai.gpt-oss-20b",
+   "durationMs": 500,
+   "usage": {
+    "prompt_tokens": 200,
+    "completion_tokens": 50,
+    "total_tokens": 250
+   }
+  },
+  {
+   "id": "e7",
+   "timestamp": "2026-11-30T12:00:03.500Z",
+   "runId": "6f0c2d1e-1111-4a5b-9c2d-000000000001",
+   "event": "harness",
+   "status": "completed",
+   "durationMs": 3500
+  }
+ ]
+}
