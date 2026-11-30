@@ -48,11 +48,11 @@ module.exports = function (RED) {
       const text = validateInput(msg.payload, guardrails);
       const result = await evaluateGuardrails({ text, stage: 'input', config: guardrails, model, signal });
       msg.payload = result.text;
-      return { done: true, usage: result.usage, wholeTextMasked: result.wholeTextMasked === true };
+      return { done: true, usage: result.usage, model: model.name, wholeTextMasked: result.wholeTextMasked === true };
     };
     node.classifyStateInput = async function (text, rule, signal) {
       const { guardrails, model } = guardrailSettings();
-      return classifyStateEvent({ text, rule, model, reasoningEffort: guardrails.guardrailReasoningEffort, signal });
+      return { ...await classifyStateEvent({ text, rule, model, reasoningEffort: guardrails.guardrailReasoningEffort, signal }), model: model.name };
     };
     node.runAgent = async function (msg, extraTools = [], context = '', precheck = null, parentSignal, trace = () => {}, responseOverride = null, responseFeedback = null) {
         const prompt = RED.nodes.getNode(config.prompt);
